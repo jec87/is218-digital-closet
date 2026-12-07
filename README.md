@@ -260,3 +260,11 @@ After implementing the suggested improvements, I showed my classmate the updated
 Their feedback helped make Digital Closet more personalized, organized, visually appealing, and useful.
 
 The updated application passed all 28 automated tests with 93% code coverage, and both GitHub workflows passed.
+
+### Career Portfolio
+
+Digital Closet is featured as an individual project case study in my IS218 career portfolio.
+
+- Published portfolio: https://jec87.github.io/is218-career-portfolio/
+- Portfolio repository: https://github.com/jec87/is218-career-portfolio
+
