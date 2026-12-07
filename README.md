@@ -150,7 +150,7 @@ Link to be added when available.
 - Repository: https://github.com/jec87/is218-digital-closet
 - Creative Research: https://jec87.github.io/is218-digital-closet/
 - Automated Checks: https://github.com/jec87/is218-digital-closet/actions
-- Peer Feedback: https://github.com/jec87/is218-digital-closet/issues
+- Peer Feedback: https://github.com/jec87/is218-digital-closet/issues/2
 - Automated Tests: https://github.com/jec87/is218-digital-closet/blob/main/tests/test_app.py
 
 ### Project Overview
