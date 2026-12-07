@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+    <span class="eyebrow">YOUR PERSONAL WARDROBE</span>
+    <h1>Welcome back.</h1>
+    <p>Sign in to style and organize your outfits.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" required autocomplete="username">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button>Sign In</button>
+    </form>
+    <p>New here? <a href="/register">Create an account</a></p>
+</section>
+{% endblock %}

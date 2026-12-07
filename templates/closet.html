@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<span class="eyebrow">THE WARDROBE EDIT</span>
+<h1>My Closet.</h1>
+<p>Welcome, {{ current_user.username }}. Create your next favorite outfit.</p>
+
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="clothing-grid">
+        {% for item, emoji in clothing.items() %}
+        <label class="clothing-card">
+            <input type="checkbox" name="items" value="{{ item }}">
+            <span class="clothing-image">{{ emoji }}</span>
+            <strong>{{ item }}</strong>
+        </label>
+        {% endfor %}
+    </div>
+    <section class="save-panel">
+        <label for="name">Outfit Name</label>
+        <input id="name" name="name" placeholder="e.g. Sunday Coffee Date" maxlength="100" required>
+        <button>Save Outfit</button>
+    </section>
+</form>
+{% endblock %}

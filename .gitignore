@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Digital Closet private files
+.venv/
+instance/
+.env
+*.sqlite
+*.sqlite3

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+    <span class="eyebrow">MAKE IT YOURS</span>
+    <h1>Create your closet.</h1>
+    <p>A personal space for your everyday style.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" maxlength="50" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="8" required>
+        <small>Use at least 8 characters.</small>
+        <button>Create Account</button>
+    </form>
+    <p>Already registered? <a href="/login">Sign in</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+    <span class="eyebrow">YOUR PROFILE</span>
+    <h1>Account.</h1>
+    <p>Manage your personal account information.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ current_user.username }}" maxlength="50" required>
+        <button>Save Changes</button>
+    </form>
+</section>
+{% endblock %}

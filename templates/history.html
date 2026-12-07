@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<span class="eyebrow">YOUR PERSONAL COLLECTION</span>
+<h1>Saved Outfits.</h1>
+<p>Your private collection of outfit combinations.</p>
+
+{% if outfits %}
+<div class="history-grid">
+    {% for outfit in outfits %}
+    <article class="outfit">
+        <span class="eyebrow">LOOK {{ loop.index }}</span>
+        <h2>{{ outfit.name }}</h2>
+        <p>{{ outfit.items }}</p>
+        <small>Saved: {{ outfit.created_at }}</small>
+        <form method="post" action="{{ url_for('delete_outfit', outfit_id=outfit.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="secondary">Delete Outfit</button>
+        </form>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="empty">
+    <h2>Your collection is empty.</h2>
+    <p>Create your first outfit to start your collection.</p>
+</section>
+{% endif %}
+
+<a class="button-link" href="/closet">Create Another Outfit</a>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Digital Closet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <a class="logo" href="/">DIGITAL CLOSET.</a>
+        {% if current_user.is_authenticated %}
+        <nav>
+            <a href="/closet">My Closet</a>
+            <a href="/history">Saved Outfits</a>
+            <a href="/account">Account</a>
+            <form action="/logout" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="secondary">Sign Out</button>
+            </form>
+        </nav>
+        {% endif %}
+    </header>
+
+    <main>
+        {% for message in get_flashed_messages() %}
+        <div class="notice" role="status">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>Digital Closet — Your style, your space.</footer>
+</body>
+</html>
