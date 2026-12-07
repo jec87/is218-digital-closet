@@ -280,3 +280,47 @@ The reviewer also provided positive feedback about the newly implemented feature
 Peer review evidence:
 https://github.com/jec87/is218-digital-closet/issues/2
 
+
+## Integrated Build
+
+### Project Links
+
+- Creative research site: https://jec87.github.io/is218-digital-closet/
+- Repository: https://github.com/jec87/is218-digital-closet
+- Peer feedback: https://github.com/jec87/is218-digital-closet/issues/2
+- Career portfolio: https://jec87.github.io/is218-career-portfolio/
+
+### What Changed
+
+I developed Digital Closet as a personal wardrobe application using Flask and SQLite.
+
+Users can create accounts, sign in, upload clothing photos, organize clothing into categories, create outfits, save outfits, and access their private history.
+
+Saved results are stored on the server and associated with individual user accounts.
+
+### Design and AI Experiment
+
+I used AI assistance to explore wardrobe organization and interface design.
+
+Based on classmate feedback, I improved the application by adding personal clothing uploads, expandable category folders, clothing deletion, and a Discover page.
+
+I chose a visual wardrobe layout to make clothing organization and outfit selection easier.
+
+### What I Checked
+
+- 28 automated tests passed.
+- 93% code coverage.
+- GitHub Actions CI passed.
+- Authentication and private history.
+- Account updates and deletion permissions.
+- Saved outfit persistence.
+- Successful reviewer retest of saving an outfit and retrieving it after signing back in.
+
+### Remaining Verification
+
+Individual results for wrong passwords, expired sessions,
+repeated save requests, and second-user access need to
+be explicitly documented.
+
+AI-powered virtual try-on remains a planned feature.
+
