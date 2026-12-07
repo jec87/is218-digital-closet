@@ -142,3 +142,113 @@ Link to be added when available.
 3. Collect feedback from a classmate.
 4. Record feedback and decisions in GitHub issues.
 5. Begin implementing the application in a later stage.
+
+## Improve and Hand Off
+
+### Project Links
+
+- Repository: https://github.com/jec87/is218-digital-closet
+- Creative Research: https://jec87.github.io/is218-digital-closet/
+- Automated Checks: https://github.com/jec87/is218-digital-closet/actions
+- Peer Feedback: https://github.com/jec87/is218-digital-closet/issues
+- Automated Tests: https://github.com/jec87/is218-digital-closet/blob/main/tests/test_app.py
+
+### Project Overview
+
+Digital Closet is a personal wardrobe application that allows users to organize clothing, create outfits, discover inspiration, and save their favorite looks privately.
+
+### Peer Feedback and Improvements
+
+My classmate liked the original application but suggested several improvements:
+
+- Upload pictures of actual clothing.
+- Organize uploaded clothing into categories.
+- Allow users to delete uploaded clothing.
+- Add a Pinterest-inspired outfit inspiration page.
+- Explore virtual try-on using a model.
+
+Based on this feedback, I implemented personal clothing uploads, expandable category folders, clothing deletion, and a Discover page.
+
+The Discover page provides curated outfit combinations that users can save to their personal collection.
+
+### Problems and Solutions
+
+During testing, the application encountered a local server access issue. I switched to port 5001 and confirmed that the application was accessible again.
+
+The Discover page also returned an internal server error because the template interpreted a dictionary key as a Python method. I corrected the template and added an automated regression test.
+
+### Setup Instructions
+
+1. Clone the repository:
+
+       git clone https://github.com/jec87/is218-digital-closet.git
+
+2. Enter the project folder:
+
+       cd is218-digital-closet
+
+3. Create and activate a virtual environment:
+
+       python3 -m venv .venv
+       source .venv/bin/activate
+
+4. Install dependencies:
+
+       pip install -r requirements.txt
+
+5. Start the application:
+
+       python -m flask --app app:create_app run --port 5001
+
+6. Open http://127.0.0.1:5001 in a browser.
+
+### Reviewer Task
+
+Create an account, sign in, upload a clothing photo, select a category, create an outfit, and save it.
+
+Sign out and sign back in to find the saved outfit.
+
+Explore the Discover page, save an inspiration outfit, delete an uploaded clothing item, and update the account username.
+
+### Testing and Verification
+
+I ran the following command:
+
+    python -m pytest -v --cov=app --cov-report=term-missing
+
+Results:
+
+- 28 automated tests passed.
+- 93% code coverage.
+- Testing completed in 7.74 seconds.
+- GitHub Actions CI passed.
+- GitHub Pages deployment passed.
+
+The automated tests verify authentication, private history, account updates, clothing uploads, category organization, deletion permissions, outfit persistence, and the Discover page.
+
+I also manually checked the updated application.
+
+### Design Pattern
+
+I used the Factory design pattern through the create_app() function.
+
+This allows the application to be created with different configurations. Automated tests can use temporary databases without affecting actual user data.
+
+I chose Flask and SQLite because they are lightweight and suitable for a small personal wardrobe application.
+
+### AI Assistance
+
+I used ChatGPT to assist with programming, interface design, debugging, and automated test development.
+
+I verified the generated code by running the application locally, reviewing terminal errors, executing automated tests, and checking GitHub Actions.
+
+Classmate feedback helped guide the application's improvements.
+
+### Current Limitations and Future Development
+
+- AI-powered virtual try-on is planned but not implemented.
+- The Discover page uses curated inspiration rather than a live Pinterest integration.
+- The Flask application currently runs locally.
+- Further usability testing and final reviewer confirmation are planned.
+- Additional clothing categories and personalized outfit recommendations could be added.
+
