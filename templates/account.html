@@ -8,6 +8,17 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <label for="username">Username</label>
         <input id="username" name="username" value="{{ current_user.username }}" maxlength="50" required>
+        <label for="current_password">Current Password</label>
+        <input type="password" id="current_password"
+               name="current_password" autocomplete="current-password">
+
+        <label for="new_password">New Password</label>
+        <input type="password" id="new_password"
+               name="new_password" minlength="8"
+               autocomplete="new-password">
+
+        <p>Leave password fields blank to keep your existing password.</p>
+
         <button>Save Changes</button>
     </form>
 </section>

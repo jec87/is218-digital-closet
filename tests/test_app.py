@@ -384,3 +384,91 @@ def test_discover_requires_login(client):
     response = client.get("/discover")
     assert response.status_code == 302
     assert "/login" in response.location
+
+
+def test_expired_session(client):
+    register(client)
+    login(client)
+    save_outfit(client)
+
+    with client.session_transaction() as session:
+        session.clear()
+
+    response = client.get("/history")
+    assert response.status_code == 302
+    assert "/login" in response.location
+
+    login(client)
+    response = client.get("/history")
+    assert b"Everyday Outfit" in response.data
+
+
+def test_repeated_save_request(client):
+    register(client)
+    login(client)
+
+    save_outfit(client)
+    response = save_outfit(client)
+
+    assert response.status_code == 200
+    assert b"Everyday Outfit" in response.data
+
+    response = client.get("/history")
+    assert response.data.count(b"Everyday Outfit") == 2
+
+
+
+def test_password_update(client):
+    register(client)
+    login(client)
+
+    response = submit(client, "/account", {
+        "username": "student",
+        "current_password": "password123",
+        "new_password": "newpassword456"
+    })
+
+    assert b"Account updated successfully" in response.data
+
+    logout(client)
+
+    response = login(client)
+    assert b"Incorrect username or password" in response.data
+
+    response = submit(client, "/login", {
+        "username": "student",
+        "password": "newpassword456"
+    })
+
+    assert b"My Closet" in response.data
+
+
+def test_password_update_wrong_current_password(client):
+    register(client)
+    login(client)
+
+    response = submit(client, "/account", {
+        "username": "student",
+        "current_password": "incorrect",
+        "new_password": "newpassword456"
+    })
+
+    assert b"Current password is incorrect" in response.data
+
+    logout(client)
+    response = login(client)
+    assert b"My Closet" in response.data
+
+
+def test_password_update_too_short(client):
+    register(client)
+    login(client)
+
+    response = submit(client, "/account", {
+        "username": "student",
+        "current_password": "password123",
+        "new_password": "short"
+    })
+
+    assert b"New password must be at least 8 characters" in response.data
+

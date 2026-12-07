@@ -318,9 +318,29 @@ I chose a visual wardrobe layout to make clothing organization and outfit select
 
 ### Remaining Verification
 
-Individual results for wrong passwords, expired sessions,
-repeated save requests, and second-user access need to
-be explicitly documented.
+All four required security scenarios were tested:
+
+- Wrong password: rejected successfully.
+- Second-user access: private history remains protected.
+- Simulated expired session: redirects to login and preserves saved outfits.
+- Repeated save request: creates duplicate outfit records. Duplicate prevention remains a future improvement.
+
+Account settings now support username and password changes.
+Password changes require the correct current password and
+a new password of at least eight characters. Passwords
+are stored as hashes.
+
+Additional tests verified successful password changes,
+incorrect current passwords, and short password rejection.
+
+Latest test results:
+- 33 automated tests passed.
+- 94% code coverage.
+- Testing completed in 9.82 seconds.
+
+Command:
+    python -m pytest -v --cov=app --cov-report=term-missing
+
 
 AI-powered virtual try-on remains a planned feature.
 

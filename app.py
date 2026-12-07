@@ -430,10 +430,31 @@ def create_app(config=None):
                 flash("Enter a valid username.")
                 return render_template("account.html")
 
+            current_password = request.form.get("current_password", "")
+            new_password = request.form.get("new_password", "")
+
+            row = db().execute(
+                "SELECT password FROM users WHERE id = ?",
+                (current_user.id,)
+            ).fetchone()
+
+            password_hash = row["password"]
+
+            if new_password:
+                if not check_password_hash(password_hash, current_password):
+                    flash("Current password is incorrect.")
+                    return render_template("account.html")
+
+                if len(new_password) < 8:
+                    flash("New password must be at least 8 characters.")
+                    return render_template("account.html")
+
+                password_hash = generate_password_hash(new_password)
+
             try:
                 db().execute(
-                    "UPDATE users SET username = ? WHERE id = ?",
-                    (username, current_user.id)
+                    "UPDATE users SET username = ?, password = ? WHERE id = ?",
+                    (username, password_hash, current_user.id)
                 )
                 db().commit()
                 flash("Account updated successfully.")
