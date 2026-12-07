@@ -268,3 +268,15 @@ Digital Closet is featured as an individual project case study in my IS218 caree
 - Published portfolio: https://jec87.github.io/is218-career-portfolio/
 - Portfolio repository: https://github.com/jec87/is218-career-portfolio
 
+
+### Reviewer Retest Results
+
+My classmate tested the updated application by signing in, creating and saving an outfit, signing out, and signing back in.
+
+The reviewer successfully retrieved the previously saved outfit.
+
+The reviewer also provided positive feedback about the newly implemented features.
+
+Peer review evidence:
+https://github.com/jec87/is218-digital-closet/issues/2
+
