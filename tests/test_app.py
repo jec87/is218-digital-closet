@@ -144,3 +144,122 @@ def test_csrf_protection(client):
         "password": "password123"
     })
     assert response.status_code == 400
+
+
+def upload_photo(client, name="My Sweater"):
+    import io
+    from PIL import Image
+
+    photo = io.BytesIO()
+    Image.new("RGB", (100, 100), "blue").save(photo, format="PNG")
+    photo.seek(0)
+
+    return submit(client, "/upload", {
+        "name": name,
+        "photo": (photo, "sweater.png")
+    })
+
+
+def test_upload_clothing(client):
+    register(client)
+    login(client)
+    response = upload_photo(client)
+    assert b"Your clothing photo has been added" in response.data
+    assert b"My Sweater" in response.data
+
+
+def test_uploaded_photo_access(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+    response = client.get("/photo/1")
+    assert response.status_code == 200
+    assert response.mimetype == "image/jpeg"
+
+
+def test_uploaded_photo_privacy(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+    logout(client)
+
+    register(client, "seconduser")
+    login(client, "seconduser")
+
+    assert b"My Sweater" not in client.get("/closet").data
+    assert client.get("/photo/1").status_code == 404
+
+
+def test_save_uploaded_clothing(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+
+    response = submit(client, "/closet", {
+        "name": "Personal Outfit",
+        "items": ["photo:1", "Blue Jeans"]
+    })
+
+    assert b"Personal Outfit" in response.data
+    assert b"My Sweater" in response.data
+
+
+def test_uploaded_outfit_persistence(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+
+    submit(client, "/closet", {
+        "name": "Personal Outfit",
+        "items": ["photo:1"]
+    })
+
+    logout(client)
+    login(client)
+
+    response = client.get("/history")
+    assert b"Personal Outfit" in response.data
+    assert b"My Sweater" in response.data
+
+
+def test_invalid_photo(client):
+    import io
+
+    register(client)
+    login(client)
+
+    response = submit(client, "/upload", {
+        "name": "Invalid Photo",
+        "photo": (io.BytesIO(b"not an image"), "fake.png")
+    })
+
+    assert b"Please upload a valid" in response.data
+
+
+def test_cannot_save_another_users_photo(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+    logout(client)
+
+    register(client, "seconduser")
+    login(client, "seconduser")
+
+    response = submit(client, "/closet", {
+        "name": "Unauthorized Outfit",
+        "items": ["photo:1"]
+    })
+
+    assert b"select valid clothing items" in response.data
+    assert b"Unauthorized Outfit" not in client.get("/history").data
+
+
+def test_missing_photo(client):
+    register(client)
+    login(client)
+
+    response = submit(client, "/upload", {
+        "name": "Missing Photo"
+    })
+
+    assert b"choose a photo" in response.data

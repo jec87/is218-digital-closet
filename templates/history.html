@@ -10,7 +10,20 @@
     <article class="outfit">
         <span class="eyebrow">LOOK {{ loop.index }}</span>
         <h2>{{ outfit.name }}</h2>
-        <p>{{ outfit.items }}</p>
+        <div class="outfit-preview">
+        {% for item in outfit.items.split(", ") %}
+            {% if item in photo_map %}
+                <div>
+                    <img class="uploaded-photo"
+                         src="{{ url_for('clothing_photo', photo_id=photo_map[item].id) }}"
+                         alt="{{ photo_map[item].name }}">
+                    <p>{{ photo_map[item].name }}</p>
+                </div>
+            {% else %}
+                <p>{{ item }}</p>
+            {% endif %}
+        {% endfor %}
+    </div>
         <small>Saved: {{ outfit.created_at }}</small>
         <form method="post" action="{{ url_for('delete_outfit', outfit_id=outfit.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

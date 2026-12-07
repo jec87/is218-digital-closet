@@ -1,6 +1,9 @@
 import os
 import secrets
 import sqlite3
+import io
+from PIL import Image, ImageOps
+from flask import send_file
 from pathlib import Path
 
 from flask import (
@@ -43,6 +46,8 @@ def create_app(config=None):
         DATABASE=str(Path(app.instance_path) / "closet.sqlite"),
     )
 
+    app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+
     if config:
         app.config.update(config)
 
@@ -67,6 +72,14 @@ def create_app(config=None):
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT UNIQUE NOT NULL,
                 password TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS clothing_photos (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                name TEXT NOT NULL,
+                image BLOB NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id)
             );
 
             CREATE TABLE IF NOT EXISTS outfits (
@@ -168,9 +181,17 @@ def create_app(config=None):
             name = request.form.get("name", "").strip()
             items = request.form.getlist("items")
 
+            photos = db().execute(
+                "SELECT id FROM clothing_photos WHERE user_id = ?",
+                (current_user.id,)
+            ).fetchall()
+            allowed = set(CLOTHING) | {
+                f"photo:{photo['id']}" for photo in photos
+            }
+
             if (
                 not name or len(name) > 100 or not items
-                or any(item not in CLOTHING for item in items)
+                or any(item not in allowed for item in items)
             ):
                 flash("Enter an outfit name and select valid clothing items.")
             else:
@@ -182,7 +203,63 @@ def create_app(config=None):
                 flash("Your outfit has been saved!")
                 return redirect(url_for("history"))
 
-        return render_template("closet.html", clothing=CLOTHING)
+        photos = db().execute(
+            "SELECT id, name FROM clothing_photos WHERE user_id = ?",
+            (current_user.id,)
+        ).fetchall()
+        return render_template(
+            "closet.html", clothing=CLOTHING, photos=photos
+        )
+
+    @app.post("/upload")
+    @login_required
+    def upload_clothing():
+        name = request.form.get("name", "").strip()
+        photo = request.files.get("photo")
+
+        if not name or len(name) > 100 or not photo:
+            flash("Enter a clothing name and choose a photo.")
+            return redirect(url_for("closet"))
+
+        try:
+            with Image.open(photo.stream) as image:
+                if image.format not in {"JPEG", "PNG", "WEBP"}:
+                    raise ValueError("Unsupported image")
+                if image.width * image.height > 25000000:
+                    raise ValueError("Image too large")
+                image = ImageOps.exif_transpose(image)
+                image.thumbnail((800, 800))
+                output = io.BytesIO()
+                image.convert("RGB").save(output, format="JPEG")
+        except (OSError, ValueError, Image.DecompressionBombError):
+            flash("Please upload a valid JPEG, PNG or WEBP image.")
+            return redirect(url_for("closet"))
+
+        db().execute(
+            "INSERT INTO clothing_photos (user_id, name, image) VALUES (?, ?, ?)",
+            (current_user.id, name, output.getvalue())
+        )
+        db().commit()
+        flash("Your clothing photo has been added!")
+        return redirect(url_for("closet"))
+
+    @app.get("/photo/<int:photo_id>")
+    @login_required
+    def clothing_photo(photo_id):
+        photo = db().execute(
+            "SELECT image FROM clothing_photos WHERE id = ? AND user_id = ?",
+            (photo_id, current_user.id)
+        ).fetchone()
+
+        if photo is None:
+            abort(404)
+
+        response = send_file(
+            io.BytesIO(photo["image"]),
+            mimetype="image/jpeg"
+        )
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
 
     @app.route("/history")
     @login_required
@@ -192,7 +269,14 @@ def create_app(config=None):
             (current_user.id,)
         ).fetchall()
 
-        return render_template("history.html", outfits=outfits)
+        photos = db().execute(
+            "SELECT id, name FROM clothing_photos WHERE user_id = ?",
+            (current_user.id,)
+        ).fetchall()
+        photo_map = {f"photo:{p['id']}": p for p in photos}
+        return render_template(
+            "history.html", outfits=outfits, photo_map=photo_map
+        )
 
     @app.post("/delete/<int:outfit_id>")
     @login_required

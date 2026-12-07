@@ -4,6 +4,22 @@
 <h1>My Closet.</h1>
 <p>Welcome, {{ current_user.username }}. Create your next favorite outfit.</p>
 
+<section class="save-panel">
+    <span class="eyebrow">PERSONALIZE YOUR WARDROBE</span>
+    <h2>Upload Your Own Clothing</h2>
+    <p>Add a photo of clothing you actually own.</p>
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="photo-name">Clothing Name</label>
+        <input id="photo-name" name="name" maxlength="100"
+               placeholder="e.g. My Favorite Sweater" required>
+        <label for="photo">Clothing Photo</label>
+        <input id="photo" type="file" name="photo"
+               accept="image/jpeg,image/png,image/webp" required>
+        <button>Upload Clothing</button>
+    </form>
+</section>
+
 <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="clothing-grid">
@@ -12,6 +28,15 @@
             <input type="checkbox" name="items" value="{{ item }}">
             <span class="clothing-image">{{ emoji }}</span>
             <strong>{{ item }}</strong>
+        </label>
+        {% endfor %}
+        {% for photo in photos %}
+        <label class="clothing-card">
+            <input type="checkbox" name="items" value="photo:{{ photo.id }}">
+            <img class="uploaded-photo"
+                 src="{{ url_for('clothing_photo', photo_id=photo.id) }}"
+                 alt="{{ photo.name }}">
+            <strong>{{ photo.name }}</strong>
         </label>
         {% endfor %}
     </div>
