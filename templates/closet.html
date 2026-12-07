@@ -13,6 +13,12 @@
         <label for="photo-name">Clothing Name</label>
         <input id="photo-name" name="name" maxlength="100"
                placeholder="e.g. My Favorite Sweater" required>
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+            {% for category in categories %}
+            <option value="{{ category }}">{{ category }}</option>
+            {% endfor %}
+        </select>
         <label for="photo">Clothing Photo</label>
         <input id="photo" type="file" name="photo"
                accept="image/jpeg,image/png,image/webp" required>
@@ -30,16 +36,43 @@
             <strong>{{ item }}</strong>
         </label>
         {% endfor %}
-        {% for photo in photos %}
-        <label class="clothing-card">
-            <input type="checkbox" name="items" value="photo:{{ photo.id }}">
-            <img class="uploaded-photo"
-                 src="{{ url_for('clothing_photo', photo_id=photo.id) }}"
-                 alt="{{ photo.name }}">
-            <strong>{{ photo.name }}</strong>
-        </label>
-        {% endfor %}
+
     </div>
+    <h2>My Personal Wardrobe</h2>
+    <p>Open a category to browse your uploaded clothing.</p>
+
+    {% for category in categories %}
+    {% set group = photos | selectattr("category", "equalto", category) | list %}
+    <details class="wardrobe-folder">
+        <summary>
+            {{ category }}
+            <span>{{ group | length }} items</span>
+        </summary>
+        <div class="clothing-grid">
+            {% for photo in group %}
+            <div class="personal-item">
+                <label class="clothing-card">
+                    <input type="checkbox" name="items" value="photo:{{ photo.id }}">
+                    <img class="uploaded-photo"
+                         src="{{ url_for('clothing_photo', photo_id=photo.id) }}"
+                         alt="{{ photo.name }}">
+                    <strong>{{ photo.name }}</strong>
+                </label>
+                <button type="submit"
+                        class="delete-clothing"
+                        formaction="{{ url_for('delete_clothing', photo_id=photo.id) }}"
+                        formnovalidate
+                        onclick="return confirm('Remove this clothing item?')">
+                    Delete
+                </button>
+            </div>
+            {% else %}
+            <p>No clothing uploaded in this category yet.</p>
+            {% endfor %}
+        </div>
+    </details>
+    {% endfor %}
+
     <section class="save-panel">
         <label for="name">Outfit Name</label>
         <input id="name" name="name" placeholder="e.g. Sunday Coffee Date" maxlength="100" required>

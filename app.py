@@ -32,6 +32,52 @@ CLOTHING = {
 }
 
 
+CATEGORIES = [
+    "Shirts", "Pants", "Dresses", "Outerwear",
+    "Shoes", "Accessories", "Other"
+]
+
+
+INSPIRATION = {
+    "everyday": {
+        "name": "Everyday Casual",
+        "style": "Simple and comfortable",
+        "items": ["White T-Shirt", "Blue Jeans", "White Sneakers"],
+        "colors": ["#ffffff", "#7895b2", "#dedbd4"]
+    },
+    "minimalist": {
+        "name": "Clean Girl Aesthetic",
+        "style": "Minimal and effortless",
+        "items": ["White T-Shirt", "Blue Jeans", "Beige Handbag"],
+        "colors": ["#f5f0e8", "#d4c3ab", "#ffffff"]
+    },
+    "streetwear": {
+        "name": "Streetwear",
+        "style": "Relaxed and bold",
+        "items": ["Black Sweater", "Blue Jeans", "Baseball Cap"],
+        "colors": ["#242424", "#777777", "#7895b2"]
+    },
+    "date-night": {
+        "name": "Date Night",
+        "style": "Elegant and timeless",
+        "items": ["Black Dress", "Black Boots", "Beige Handbag"],
+        "colors": ["#242424", "#bca58b", "#6b3030"]
+    },
+    "weekend": {
+        "name": "Weekend Essentials",
+        "style": "Easy and laid-back",
+        "items": ["White T-Shirt", "Blue Jeans", "Sunglasses"],
+        "colors": ["#ffffff", "#a3b9cf", "#bca58b"]
+    },
+    "city": {
+        "name": "City Chic",
+        "style": "Modern and sophisticated",
+        "items": ["Black Sweater", "Black Boots", "Beige Handbag"],
+        "colors": ["#242424", "#c4b39c", "#eeeeee"]
+    }
+}
+
+
 class User(UserMixin):
     def __init__(self, row):
         self.id = row["id"]
@@ -92,6 +138,17 @@ def create_app(config=None):
             );
         """)
         db().commit()
+
+    with app.app_context():
+        columns = {
+            row["name"] for row in
+            db().execute("PRAGMA table_info(clothing_photos)")
+        }
+        if "category" not in columns:
+            db().execute(
+                "ALTER TABLE clothing_photos ADD COLUMN category TEXT NOT NULL DEFAULT 'Other'"
+            )
+            db().commit()
 
     login_manager = LoginManager(app)
     login_manager.login_view = "login"
@@ -204,11 +261,11 @@ def create_app(config=None):
                 return redirect(url_for("history"))
 
         photos = db().execute(
-            "SELECT id, name FROM clothing_photos WHERE user_id = ?",
+            "SELECT id, name, category FROM clothing_photos WHERE user_id = ?",
             (current_user.id,)
         ).fetchall()
         return render_template(
-            "closet.html", clothing=CLOTHING, photos=photos
+            "closet.html", clothing=CLOTHING, photos=photos, categories=CATEGORIES
         )
 
     @app.post("/upload")
@@ -216,6 +273,11 @@ def create_app(config=None):
     def upload_clothing():
         name = request.form.get("name", "").strip()
         photo = request.files.get("photo")
+        category = request.form.get("category", "Other")
+
+        if category not in CATEGORIES:
+            flash("Please select a valid category.")
+            return redirect(url_for("closet"))
 
         if not name or len(name) > 100 or not photo:
             flash("Enter a clothing name and choose a photo.")
@@ -236,11 +298,47 @@ def create_app(config=None):
             return redirect(url_for("closet"))
 
         db().execute(
-            "INSERT INTO clothing_photos (user_id, name, image) VALUES (?, ?, ?)",
-            (current_user.id, name, output.getvalue())
+            "INSERT INTO clothing_photos (user_id, name, image, category) VALUES (?, ?, ?, ?)",
+            (current_user.id, name, output.getvalue(), category)
         )
         db().commit()
         flash("Your clothing photo has been added!")
+        return redirect(url_for("closet"))
+
+    @app.post("/clothing/delete/<int:photo_id>")
+    @login_required
+    def delete_clothing(photo_id):
+        photo = db().execute(
+            "SELECT * FROM clothing_photos WHERE id = ? AND user_id = ?",
+            (photo_id, current_user.id)
+        ).fetchone()
+
+        if photo is None:
+            abort(404)
+
+        outfits = db().execute(
+            "SELECT id, items FROM outfits WHERE user_id = ?",
+            (current_user.id,)
+        ).fetchall()
+
+        for outfit in outfits:
+            items = outfit["items"].split(", ")
+            items = [
+                "Removed clothing: " + photo["name"].replace(", ", " ")
+                if item == f"photo:{photo_id}" else item
+                for item in items
+            ]
+            db().execute(
+                "UPDATE outfits SET items = ? WHERE id = ? AND user_id = ?",
+                (", ".join(items), outfit["id"], current_user.id)
+            )
+
+        db().execute(
+            "DELETE FROM clothing_photos WHERE id = ? AND user_id = ?",
+            (photo_id, current_user.id)
+        )
+        db().commit()
+        flash("Clothing removed from your closet.")
         return redirect(url_for("closet"))
 
     @app.get("/photo/<int:photo_id>")
@@ -270,7 +368,7 @@ def create_app(config=None):
         ).fetchall()
 
         photos = db().execute(
-            "SELECT id, name FROM clothing_photos WHERE user_id = ?",
+            "SELECT id, name, category FROM clothing_photos WHERE user_id = ?",
             (current_user.id,)
         ).fetchall()
         photo_map = {f"photo:{p['id']}": p for p in photos}
@@ -291,6 +389,35 @@ def create_app(config=None):
             abort(404)
 
         flash("Outfit deleted.")
+        return redirect(url_for("history"))
+
+    @app.get("/discover")
+    @login_required
+    def discover():
+        return render_template(
+            "discover.html",
+            inspiration=INSPIRATION,
+            clothing=CLOTHING
+        )
+
+    @app.post("/discover/save/<look_id>")
+    @login_required
+    def save_inspiration(look_id):
+        look = INSPIRATION.get(look_id)
+
+        if look is None:
+            abort(404)
+
+        db().execute(
+            "INSERT INTO outfits (user_id, name, items) VALUES (?, ?, ?)",
+            (
+                current_user.id,
+                look["name"],
+                ", ".join(look["items"])
+            )
+        )
+        db().commit()
+        flash("Inspiration saved to your outfits!")
         return redirect(url_for("history"))
 
     @app.route("/account", methods=["GET", "POST"])

@@ -263,3 +263,124 @@ def test_missing_photo(client):
     })
 
     assert b"choose a photo" in response.data
+
+
+def test_clothing_categories(client):
+    import io
+    from PIL import Image
+
+    register(client)
+    login(client)
+
+    photo = io.BytesIO()
+    Image.new("RGB", (100, 100), "white").save(photo, format="PNG")
+    photo.seek(0)
+
+    response = submit(client, "/upload", {
+        "name": "Personal Shirt",
+        "category": "Shirts",
+        "photo": (photo, "shirt.png")
+    })
+
+    assert b"Personal Shirt" in response.data
+    assert b"Shirts" in response.data
+    assert b"1 items" in response.data
+
+
+def test_invalid_category(client):
+    register(client)
+    login(client)
+
+    response = submit(client, "/upload", {
+        "name": "Test Clothing",
+        "category": "Invalid"
+    })
+
+    assert b"Please select a valid category" in response.data
+
+
+def test_delete_clothing(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+
+    response = submit(client, "/clothing/delete/1", {})
+
+    assert b"Clothing removed" in response.data
+    assert b"My Sweater" not in response.data
+    assert client.get("/photo/1").status_code == 404
+
+
+def test_clothing_deletion_privacy(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+    logout(client)
+
+    register(client, "seconduser")
+    login(client, "seconduser")
+
+    response = submit(client, "/clothing/delete/1", {})
+    assert response.status_code == 404
+
+    logout(client)
+    login(client)
+    assert client.get("/photo/1").status_code == 200
+
+
+def test_deleted_clothing_preserves_outfit(client):
+    register(client)
+    login(client)
+    upload_photo(client)
+
+    submit(client, "/closet", {
+        "name": "My Personal Outfit",
+        "items": ["photo:1"]
+    })
+
+    submit(client, "/clothing/delete/1", {})
+
+    response = client.get("/history")
+    assert b"My Personal Outfit" in response.data
+    assert b"Removed clothing: My Sweater" in response.data
+
+
+def test_discover_page(client):
+    register(client)
+    login(client)
+
+    response = client.get("/discover")
+
+    assert response.status_code == 200
+    assert b"Everyday Casual" in response.data
+    assert b"Date Night" in response.data
+    assert b"Streetwear" in response.data
+
+
+def test_save_inspiration(client):
+    register(client)
+    login(client)
+
+    response = submit(client, "/discover/save/everyday", {})
+
+    assert b"Inspiration saved" in response.data
+    assert b"Everyday Casual" in response.data
+
+    logout(client)
+    login(client)
+
+    assert b"Everyday Casual" in client.get("/history").data
+
+
+def test_invalid_inspiration(client):
+    register(client)
+    login(client)
+
+    response = submit(client, "/discover/save/invalid", {})
+    assert response.status_code == 404
+
+
+def test_discover_requires_login(client):
+    response = client.get("/discover")
+    assert response.status_code == 302
+    assert "/login" in response.location

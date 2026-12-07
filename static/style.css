@@ -267,3 +267,122 @@ input[type="file"] {
 .outfit-preview p {
     font-size: 14px;
 }
+
+select {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    background: #faf9f6;
+    border: 1px solid #bcb8ae;
+    border-radius: 5px;
+    font: inherit;
+}
+
+.wardrobe-folder {
+    background: white;
+    border: 1px solid #dedbd4;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.wardrobe-folder summary {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.wardrobe-folder summary span {
+    float: right;
+    font-size: 13px;
+    font-weight: normal;
+    color: #77736a;
+}
+
+.personal-item {
+    background: #f7f5f0;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.delete-clothing {
+    width: 100%;
+    background: transparent;
+    color: #a33d3d;
+    border: 1px solid #d9b5b5;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+.delete-clothing:hover {
+    background: #f6e4e4;
+}
+
+.discover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    margin-top: 35px;
+}
+
+.inspiration-card {
+    background: white;
+    border: 1px solid #dedbd4;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.inspiration-card:hover {
+    transform: translateY(-4px);
+}
+
+.inspiration-image {
+    background: #eae5dc;
+    min-height: 230px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    gap: 12px;
+}
+
+.inspiration-image span {
+    font-size: 70px;
+}
+
+.inspiration-card:nth-child(even) .inspiration-image {
+    background: #e2e5df;
+}
+
+.inspiration-content {
+    padding: 24px;
+}
+
+.inspiration-content h2 {
+    margin: 10px 0;
+}
+
+.inspiration-content p {
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+.inspiration-content button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.color-palette {
+    display: flex;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.color-palette span {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+}

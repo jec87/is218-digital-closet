@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+
+<span class="eyebrow">FIND YOUR NEXT LOOK</span>
+<h1>Discover.</h1>
+<p>Explore outfit inspiration and save looks that match your personal style.</p>
+
+<div class="discover-grid">
+    {% for look_id, look in inspiration.items() %}
+    <article class="inspiration-card">
+        <div class="inspiration-image">
+            {% for item in look['items'] %}
+            <span>{{ clothing[item] }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="inspiration-content">
+            <span class="eyebrow">{{ look.style }}</span>
+            <h2>{{ look.name }}</h2>
+
+            <div class="color-palette">
+                {% for color in look.colors %}
+                <span style="background: {{ color }}"></span>
+                {% endfor %}
+            </div>
+
+            {% for item in look['items'] %}
+            <p>{{ item }}</p>
+            {% endfor %}
+
+            <form method="post"
+                  action="{{ url_for('save_inspiration', look_id=look_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button>♡ Save This Look</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+{% endblock %}
