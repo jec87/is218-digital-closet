@@ -249,6 +249,14 @@ Classmate feedback helped guide the application's improvements.
 - AI-powered virtual try-on is planned but not implemented.
 - The Discover page uses curated inspiration rather than a live Pinterest integration.
 - The Flask application currently runs locally.
-- Further usability testing and final reviewer confirmation are planned.
+- Further usability testing with additional users is planned.
 - Additional clothing categories and personalized outfit recommendations could be added.
 
+
+### Final Peer Review
+
+After implementing the suggested improvements, I showed my classmate the updated application. They said the application looked really good and liked the new features I implemented based on their feedback.
+
+Their feedback helped make Digital Closet more personalized, organized, visually appealing, and useful.
+
+The updated application passed all 28 automated tests with 93% code coverage, and both GitHub workflows passed.
