@@ -1841,3 +1841,37 @@ textarea:focus-visible {
   min-width: 180px;
   max-width: 350px;
 }
+
+/* Floating stylist overlap fix */
+#closet-chat:has(#chat-panel:not([hidden])) #chat-launcher {
+    display: none !important;
+}
+
+#chat-panel[hidden] {
+    display: none !important;
+}
+
+#chat-panel:not([hidden]) {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: min(400px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    z-index: 9999;
+    box-sizing: border-box;
+}
+
+#chat-panel #chat-input {
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+}
+
+@media (max-width: 600px) {
+    #chat-panel:not([hidden]) {
+        right: 12px;
+        bottom: 12px;
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+    }
+}
