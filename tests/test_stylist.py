@@ -273,3 +273,79 @@ def test_provider_errors_are_actionable(monkeypatch, status, code, expected):
     with patch("urllib.request.urlopen", side_effect=error):
         with pytest.raises(stylist.StylistUnavailable, match=expected):
             stylist.suggest("Help style my outfit", [], [])
+
+
+def test_chat_history_survives_navigation_and_is_private(client, monkeypatch):
+    sign_in(client, "first-chat-user")
+    monkeypatch.setattr(
+        stylist,
+        "suggest",
+        lambda *args: {"reply": "Try your white tee.", "outfits": []},
+    )
+    assert chat(client, "A campus outfit please").status_code == 200
+    client.get("/discover")
+    thread = client.get("/stylist/thread").json
+    assert [message["role"] for message in thread["messages"]] == ["user", "assistant"]
+    assert thread["messages"][0]["content"] == "A campus outfit please"
+    assert thread["pending"] is False
+    with client.session_transaction() as session:
+        token = session["csrf_token"]
+    client.post("/logout", data={"csrf_token": token})
+    sign_in(client, "second-chat-user")
+    assert client.get("/stylist/thread").json["messages"] == []
+
+
+def test_chat_inflight_request_is_not_duplicated(client, monkeypatch):
+    sign_in(client)
+    other = client.application.test_client()
+    other.set_cookie("session", client.get_cookie("session").value)
+
+    def fake(*args):
+        thread = other.get("/stylist/thread").json
+        assert thread["pending"] is True
+        assert thread["messages"][-1]["role"] == "user"
+        assert chat(other, "Second overlapping request").status_code == 409
+        return {"reply": "Here is an idea.", "outfits": []}
+
+    monkeypatch.setattr(stylist, "suggest", fake)
+    assert chat(client).status_code == 200
+    assert len(client.get("/stylist/thread").json["messages"]) == 2
+
+
+def test_shop_links_are_available_for_each_look(client):
+    assert client.get("/discover/everyday").status_code == 302
+    sign_in(client)
+    from shopping import LOOK_PRODUCTS, PRODUCTS
+
+    for look_id, keys in LOOK_PRODUCTS.items():
+        response = client.get("/discover/" + look_id)
+        assert response.status_code == 200
+        assert b"SHOP SIMILAR" in response.data
+        for key in keys:
+            from html import unescape
+
+            assert PRODUCTS[key]["retailer"].split(" · ")[0] in unescape(
+                response.get_data(as_text=True)
+            )
+            assert PRODUCTS[key]["url"].startswith("https://")
+    assert client.get("/discover/unknown-look").status_code == 404
+
+
+def test_failed_reply_is_saved_and_releases_request(client, monkeypatch):
+    sign_in(client)
+
+    def fail(*args):
+        raise stylist.StylistUnavailable("OpenAI is rate limiting requests.")
+
+    monkeypatch.setattr(stylist, "suggest", fail)
+    assert chat(client, "First question").status_code == 503
+    thread = client.get("/stylist/thread").json
+    assert thread["pending"] is False
+    assert [message["error"] for message in thread["messages"]] == [1, 1]
+
+    def recover(prompt, wardrobe, conversation):
+        assert conversation == []
+        return {"reply": "Ready again.", "outfits": []}
+
+    monkeypatch.setattr(stylist, "suggest", recover)
+    assert chat(client, "Try another look").status_code == 200

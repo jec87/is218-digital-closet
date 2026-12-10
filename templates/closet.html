@@ -18,7 +18,9 @@
                 <label for="photo-name">Clothing name</label>
 <input id="photo-name" name="name" maxlength="100" placeholder="e.g. Black linen shirt" required>
                 <label for="category">Category</label>
-<select id="category" name="category" required>{% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}</select>
+<select id="category" name="category" required>
+{% for category in categories %}<option value="{{ category }}">{{ category }}</option>
+{% endfor %}</select>
                 <label for="photo">Clothing photo</label>
 <input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
                 <button>Upload clothing</button>
@@ -33,13 +35,21 @@
             <div class="wardrobe-toolbar">
 <label class="search-label" for="wardrobe-search">Search pieces<input id="wardrobe-search" type="search" placeholder="Search your wardrobe…">
 </label>
+<label class="sort-label" for="wardrobe-sort">Sort<select id="wardrobe-sort">
+<option value="newest">Newest first</option>
+<option value="name">Name A–Z</option>
+</select>
+</label>
 <span class="wardrobe-count" id="visible-count">{{ photos|length }} pieces</span>
 </div>
             <div class="category-tabs" role="group" aria-label="Filter clothing category">
-<button type="button" data-category="all" aria-pressed="true">All</button>{% for category in categories %}<button type="button" data-category="{{ category }}" aria-pressed="false">{{ category }}</button>{% endfor %}</div>
+<button type="button" data-category="all" aria-pressed="true">All</button>
+{% for category in categories %}<button type="button" data-category="{{ category }}" aria-pressed="false">{{ category }}</button>
+{% endfor %}</div>
             <div class="personal-grid">
-                {% for photo in photos %}
-                <article class="wardrobe-piece" data-name="{{ photo.name }}" data-piece-category="{{ photo.category }}" data-owned="true">
+
+{% for photo in photos %}
+                <article class="wardrobe-piece" data-name="{{ photo.name }}" data-piece-category="{{ photo.category }}" data-owned="true" data-piece-id="{{ photo.id }}">
                     <label class="piece-selector">
 <input type="checkbox" name="items" value="photo:{{ photo.id }}" data-piece-name="{{ photo.name }}" data-image="{{ url_for('clothing_photo',photo_id=photo.id) }}" aria-label="Select {{ photo.name }}">
 <img src="{{ url_for('clothing_photo',photo_id=photo.id) }}" alt="{{ photo.name }}" loading="lazy">
@@ -61,7 +71,8 @@
 <p class="onboarding-hint">You can also try the sample pieces below.</p>
 </div>
 </div>
-                {% endfor %}
+
+{% endfor %}
             </div>
             <p id="no-matches" hidden>No pieces match your search or category.</p>
             <details class="sample-drawer" {% if not photos %}open{% endif %}>
@@ -69,7 +80,8 @@
 </summary>
                 <p>Explore the outfit builder with these sample options.</p>
                 <div class="sample-grid">
-                    {% for item in clothing %}
+
+{% for item in clothing %}
                     <label class="sample-piece" data-name="{{ item }}" data-piece-category="{{ sample_categories[item] }}">
 <input type="checkbox" name="items" value="{{ item }}" data-piece-name="{{ item }}" aria-label="Select {{ item }}">
 <span>
@@ -77,7 +89,8 @@
 <small>{{ sample_categories[item] }} · Sample</small>
 </span>
 </label>
-                    {% endfor %}
+
+{% endfor %}
                 </div>
             </details>
         </section>
@@ -100,6 +113,18 @@
         </aside>
     </div>
 </form>
+<section class="inspiration-strip" aria-labelledby="inspiration-heading">
+<div class="section-heading">
+<h2 id="inspiration-heading">Find your next combination</h2>
+<a href="{{ url_for('discover') }}">Explore Discover →</a>
+</div>
+<div class="inspiration-strip-grid">
+{% for look_id, file, title in [('everyday','casual.jpg','Everyday casual'),('streetwear','streetwear.jpg','Relaxed streetwear'),('city','city-coat.jpg','City layers')] %}<a href="{{ url_for('discover_look',look_id=look_id) }}">
+<img src="{{ url_for('static',filename='inspiration/' + file) }}" alt="{{ title }} outfit reference" loading="lazy">
+<span>{{ title }} ↗</span>
+</a>
+{% endfor %}</div>
+</section>
 <script src="{{ url_for('static',filename='wardrobe.js') }}" defer>
 </script>
 {% endblock %}

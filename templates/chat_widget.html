@@ -1,0 +1,28 @@
+<div id="closet-chat" data-chat-url="{{ url_for('stylist_chat') }}" data-thread-url="{{ url_for('stylist_thread') }}" data-save-url="{{ url_for('closet') }}" data-token="{{ csrf_token }}" data-user="{{ current_user.id }}" data-configured="{{ 'true' if stylist_configured else 'false' }}" data-auto-open="{{ 'true' if request.endpoint == 'outfit_stylist' else 'false' }}">
+    <section class="chat-panel" id="chat-panel" aria-label="Outfit assistant chat" hidden>
+        <div class="chat-panel-header">
+<div>
+<strong>Outfit assistant</strong>
+<small>Your personal styling conversation</small>
+</div>
+<button type="button" id="chat-close" aria-label="Close outfit assistant">×</button>
+</div>
+        <div class="chat-transcript" id="chat-transcript" role="log" aria-label="Styling messages" aria-live="polite">
+</div>
+        <div class="chat-composer">
+<p id="chat-status" role="status">{% if not stylist_configured %}The assistant is waiting for its OpenAI connection.{% endif %}</p>
+<form id="chat-form">
+<label for="chat-input">Message your stylist</label>
+<textarea id="chat-input" maxlength="1200" rows="2" placeholder="What are you dressing for?" required>
+</textarea>
+<div class="chat-send-row">
+<small>Saved privately to your account</small>
+<button type="submit" id="chat-send">Send ↑</button>
+</div>
+</form>
+</div>
+    </section>
+    <button type="button" id="chat-launcher" aria-controls="chat-panel" aria-expanded="false">Ask your stylist</button>
+</div>
+<script src="{{ url_for('static',filename='chat-widget.js') }}" defer>
+</script>

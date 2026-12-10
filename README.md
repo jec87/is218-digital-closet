@@ -401,3 +401,27 @@ sign out, and upload/delete forms retain their server validation and CSRF checks
 OpenAI errors now distinguish unavailable credits, invalid credentials, model
 access errors, rate limits, and other service errors. The provider still needs
 a successful live verification after deployment. This update used AI assistance.
+
+## Cross-page chat and shopping references
+
+The signed-in app now includes a floating outfit chat on every page. Recent
+messages are stored privately by user ID in SQLite and reload on navigation.
+The UI keeps its open/closed state in the current browser tab. A request lease
+prevents overlapping replies for the same user, and navigation can recover the
+result of a request already in progress. The message scroller, composer, send
+button, and launcher have separate layout space.
+
+Discover photos now open `/discover/<look_id>` pages with category-specific
+links to similar retailer items. Product matches are curated alternatives,
+with a suggested pairing label when a garment is outside the photo. Product
+records live in `shopping.py` and were sourced through product search on
+December 10, 2026. Prices are omitted. Source photos retain their credits.
+
+The visual refinement adds an image-led outfit board, wardrobe sorting, and an
+inspiration strip. Design references included Indyx, Whering, and Acloset.
+The implementation uses the app's own layout and existing wardrobe workflow.
+See [DESIGN-REFERENCES.md](DESIGN-REFERENCES.md) for reference links.
+
+Local tests use a simulated provider response. The most recent live OpenAI
+check received a rate-limit error, so a successful live reply remains pending.
+This update used AI assistance.

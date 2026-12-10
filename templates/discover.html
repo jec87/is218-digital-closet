@@ -17,8 +17,8 @@
 {% for look_id, look in inspiration.items() %}
 
 {% set photo = photos[look_id] %}
-<article class="inspiration-card" data-look="{{ look_id }}">
-<a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer" class="look-photo-link">
+<article class="inspiration-card" data-look="{{ look_id }}" id="look-{{ look_id }}">
+<a href="{{ url_for('discover_look',look_id=look_id) }}" class="look-photo-link" aria-label="Shop similar pieces for {{ look.name }}">
 <img class="look-photo" src="{{ url_for('static',filename='inspiration/' + photo.file) }}" alt="{{ photo.alt }}" loading="lazy" width="700" height="1050">
 </a>
 <div class="inspiration-content">
@@ -31,12 +31,13 @@
 <ul class="look-pieces">
 {% for item in look['items'] %}<li>{{ item }}</li>
 {% endfor %}</ul>
+<a class="shop-look-link" href="{{ url_for('discover_look',look_id=look_id) }}">Shop similar pieces</a>
 <div class="look-actions">
 <form method="post" action="{{ url_for('save_inspiration',look_id=look_id) }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 <button>Save this look</button>
 </form>
-<a href="https://www.pinterest.com/search/pins/?q={{ photo.query|urlencode }}" target="_blank" rel="noopener noreferrer">Explore on Pinterest ↗</a>
+<a href="https://www.pinterest.com/search/pins/?q={{ photo.query|urlencode }}" target="_blank" rel="noopener noreferrer">Explore on Pinterest</a>
 </div>
 </div>
 </article>

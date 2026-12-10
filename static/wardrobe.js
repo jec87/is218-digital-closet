@@ -90,3 +90,17 @@ document.querySelectorAll("[data-category]").forEach((button) =>
   }),
 );
 renderSelection();
+
+const sort = document.getElementById("wardrobe-sort");
+function sortPieces() {
+  const grid = document.querySelector(".personal-grid");
+  const cards = [...grid.querySelectorAll("[data-owned]")];
+  cards.sort((a, b) =>
+    sort.value === "name"
+      ? a.dataset.name.localeCompare(b.dataset.name)
+      : Number(b.dataset.pieceId) - Number(a.dataset.pieceId),
+  );
+  cards.forEach((card) => grid.append(card));
+}
+sort.addEventListener("change", sortPieces);
+sortPieces();

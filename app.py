@@ -2,7 +2,9 @@ import os
 import secrets
 import time
 import stylist
+import chat_history
 from inspiration_photos import PHOTOS
+from shopping import PRODUCTS, LOOK_PRODUCTS
 import sqlite3
 import io
 from PIL import Image, ImageOps
@@ -125,6 +127,21 @@ def create_app(config=None):
 
     with app.app_context():
         db().executescript("""
+            CREATE TABLE IF NOT EXISTS stylist_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                outfits TEXT NOT NULL DEFAULT '[]',
+                error INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS stylist_messages_user ON stylist_messages(user_id, id);
+            CREATE TABLE IF NOT EXISTS stylist_leases (
+                user_id INTEGER PRIMARY KEY,
+                token TEXT NOT NULL,
+                expires_at INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS stylist_requests (
                 user_id INTEGER NOT NULL,
                 window INTEGER NOT NULL,
@@ -188,7 +205,7 @@ def create_app(config=None):
     def csrf_context():
         if "csrf_token" not in session:
             session["csrf_token"] = secrets.token_hex(32)
-        return {"csrf_token": session["csrf_token"]}
+        return {"csrf_token": session["csrf_token"], "stylist_configured": bool(os.environ.get("OPENAI_API_KEY"))}
 
     @app.before_request
     def check_csrf():
@@ -197,6 +214,12 @@ def create_app(config=None):
             supplied = request.form.get("csrf_token", "") or request.headers.get("X-CSRF-Token", "")
             if not expected or not secrets.compare_digest(expected, supplied):
                 abort(400)
+
+    @app.after_request
+    def private_response(response):
+        if request.endpoint != "static" and current_user.is_authenticated:
+            response.headers["Cache-Control"] = "private, no-store"
+        return response
 
     @app.route("/")
     def index():
@@ -426,10 +449,25 @@ def create_app(config=None):
             clothing=CLOTHING
         )
 
+    @app.get("/discover/<look_id>")
+    @login_required
+    def discover_look(look_id):
+        look = INSPIRATION.get(look_id)
+        if look is None or look_id not in LOOK_PRODUCTS:
+            abort(404)
+        return render_template("look.html", look_id=look_id, look=look,
+                               photo=PHOTOS[look_id],
+                               products=[PRODUCTS[key] for key in LOOK_PRODUCTS[look_id]])
+
     @app.get("/stylist")
     @login_required
     def outfit_stylist():
         return render_template("stylist.html", configured=bool(os.environ.get("OPENAI_API_KEY")))
+
+    @app.get("/stylist/thread")
+    @login_required
+    def stylist_thread():
+        return jsonify(chat_history.read(db(), current_user.id))
 
     @app.post("/stylist/chat")
     @login_required
@@ -467,15 +505,23 @@ def create_app(config=None):
                      "category": photo["category"], "source": "your closet"} for photo in photos]
         wardrobe.extend({"id": name, "name": name, "category": "sample", "source": "sample piece"}
                         for name in CLOTHING)
+        started = chat_history.start(connection, current_user.id, prompt.strip(), conversation)
+        if started is None:
+            return jsonify(error="Your stylist is still answering. Please wait a moment."), 409
+        token, message_id, conversation = started
         try:
             result = stylist.suggest(prompt.strip(), wardrobe, conversation)
+            for outfit in result["outfits"]:
+                for item in outfit["items"]:
+                    if item["id"].startswith("photo:"):
+                        item["image"] = url_for("clothing_photo", photo_id=int(item["id"].split(":")[1]))
+            chat_history.finish(connection, current_user.id, message_id, result=result)
+            return jsonify(result)
         except stylist.StylistUnavailable as error:
+            chat_history.finish(connection, current_user.id, message_id, error=str(error))
             return jsonify(error=str(error)), 503
-        for outfit in result["outfits"]:
-            for item in outfit["items"]:
-                if item["id"].startswith("photo:"):
-                    item["image"] = url_for("clothing_photo", photo_id=int(item["id"].split(":")[1]))
-        return jsonify(result)
+        finally:
+            chat_history.release(connection, current_user.id, token)
 
     @app.post("/discover/save/<look_id>")
     @login_required

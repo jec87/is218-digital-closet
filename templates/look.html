@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="look-back" href="{{ url_for('discover',_anchor='look-' + look_id) }}">← Discover</a>
+<div class="shop-look-layout">
+    <figure class="shop-look-photo">
+<img src="{{ url_for('static',filename='inspiration/' + photo.file) }}" alt="{{ photo.alt }}">
+<figcaption>
+<a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer">{{ photo.credit }}</a>
+</figcaption>
+</figure>
+    <section class="shop-look-products">
+<span class="eyebrow">SHOP SIMILAR</span>
+<h1>{{ look.name }}</h1>
+<p>Build a look inspired by this reference with these similar finds.</p>
+<p class="shop-note">Curated alternatives · A suggested bottom completes the look when it isn't visible in the reference.</p>
+<div class="retailer-products">
+{% for product in products %}<a class="retailer-product" href="{{ product.url }}" target="_blank" rel="noopener noreferrer">
+<span class="product-category">{{ product.category }}</span>
+<span class="product-details">
+<strong>{{ product.name }}</strong>
+<small>{{ product.retailer }}</small>
+</span>
+<span class="product-link-text">View item</span>
+</a>
+{% endfor %}</div>
+<div class="shop-look-actions">
+<form method="post" action="{{ url_for('save_inspiration',look_id=look_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button>Save this inspiration</button>
+</form>
+<a href="{{ url_for('closet') }}">Style with my wardrobe →</a>
+</div>
+<p class="shop-note">Check sizes, colors, and availability on the retailer's page.</p>
+</section>
+</div>
+{% endblock %}
