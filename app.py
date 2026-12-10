@@ -35,6 +35,14 @@ CLOTHING = {
 }
 
 
+SAMPLE_CATEGORIES = {
+    "White T-Shirt": "Shirts", "Black Sweater": "Outerwear",
+    "Blue Jeans": "Pants", "Black Dress": "Dresses",
+    "White Sneakers": "Shoes", "Black Boots": "Shoes",
+    "Beige Handbag": "Accessories", "Baseball Cap": "Accessories",
+    "Sunglasses": "Accessories",
+}
+
 CATEGORIES = [
     "Shirts", "Pants", "Dresses", "Outerwear",
     "Shoes", "Accessories", "Other"
@@ -281,7 +289,8 @@ def create_app(config=None):
             (current_user.id,)
         ).fetchall()
         return render_template(
-            "closet.html", clothing=CLOTHING, photos=photos, categories=CATEGORIES
+            "closet.html", clothing=CLOTHING, photos=photos, categories=CATEGORIES,
+            sample_categories=SAMPLE_CATEGORIES
         )
 
     @app.post("/upload")

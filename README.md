@@ -386,3 +386,18 @@ Original accounts, uploads, Discover saves, outfit history, and account editing
 remain supported. Existing databases gain a nullable `inspiration_id` column.
 This feature work used AI assistance. Live OpenAI verification requires a valid
 API key with API access and billing configured on its project.
+
+
+## Modern wardrobe workspace
+
+The signed-in interface now has compact sidebar navigation and a wardrobe-first
+workspace. Add clothing opens a small panel, personal uploads appear in a photo
+grid, and search/category filters sit beside a live outfit-selection panel.
+Sample pieces remain available in a separate expandable section. Selected
+pieces persist while filtering, can be removed individually or cleared, and
+save through the existing private outfit flow. Mobile navigation includes
+sign out, and upload/delete forms retain their server validation and CSRF checks.
+
+OpenAI errors now distinguish unavailable credits, invalid credentials, model
+access errors, rate limits, and other service errors. The provider still needs
+a successful live verification after deployment. This update used AI assistance.

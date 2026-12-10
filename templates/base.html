@@ -6,31 +6,30 @@
     <title>Digital Closet</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-    <header>
-        <a class="logo" href="{{ url_for('index') }}">DIGITAL CLOSET.</a>
-        {% if current_user.is_authenticated %}
-        <nav>
-            <a href="{{ url_for('closet') }}">My Closet</a>
-            <a href="{{ url_for('discover') }}">Discover</a>
-            <a href="{{ url_for('outfit_stylist') }}">Outfit assistant</a>
-            <a href="{{ url_for('history') }}">Saved Outfits</a>
-            <a href="{{ url_for('account') }}">Account</a>
-            <form action="{{ url_for('logout') }}" method="post">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <button class="secondary">Sign Out</button>
-            </form>
+<body class="{% if current_user.is_authenticated %}signed-in{% else %}auth-page{% endif %}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% if current_user.is_authenticated %}
+<div class="app-shell">
+    <aside class="app-navigation">
+        <a class="app-brand" href="{{ url_for('closet') }}">Digital Closet<span>Personal wardrobe</span></a>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('closet') }}" {% if request.endpoint == 'closet' %}aria-current="page"{% endif %}>My wardrobe</a>
+            <a href="{{ url_for('discover') }}" {% if request.endpoint == 'discover' %}aria-current="page"{% endif %}>Discover</a>
+            <a href="{{ url_for('history') }}" {% if request.endpoint == 'history' %}aria-current="page"{% endif %}>Saved outfits</a>
+            <a href="{{ url_for('outfit_stylist') }}" {% if request.endpoint == 'outfit_stylist' %}aria-current="page"{% endif %}>Outfit assistant</a>
+            <a href="{{ url_for('account') }}" {% if request.endpoint == 'account' %}aria-current="page"{% endif %}>Account</a>
         </nav>
-        {% endif %}
-    </header>
-
-    <main>
-        {% for message in get_flashed_messages() %}
-        <div class="notice" role="status">{{ message }}</div>
-        {% endfor %}
-        {% block content %}{% endblock %}
-    </main>
-
-    <footer>Digital Closet — Your style, your space.</footer>
+        <div class="nav-account"><span class="account-avatar">{{ current_user.username[0]|upper }}</span><span>{{ current_user.username }}</span></div>
+        <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="nav-signout">Sign out</button></form>
+    </aside>
+{% else %}
+<header class="auth-header"><a class="logo" href="{{ url_for('index') }}">DIGITAL CLOSET.</a></header>
+{% endif %}
+<main id="main">
+    {% for message in get_flashed_messages() %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+</main>
+{% if current_user.is_authenticated %}</div>{% endif %}
+{% if not current_user.is_authenticated %}<footer>Digital Closet — Your style, your space.</footer>{% endif %}
 </body>
 </html>

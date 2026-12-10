@@ -249,3 +249,27 @@ def test_existing_database_migrates_without_losing_outfits(tmp_path):
         "SELECT name, inspiration_id FROM outfits"
     ).fetchone() == ("Old outfit", None)
     connection.close()
+
+
+@pytest.mark.parametrize(
+    "status,code,expected",
+    [
+        (429, "insufficient_quota", "API credits"),
+        (401, "invalid_api_key", "API key"),
+        (404, "model_not_found", "configured model"),
+    ],
+)
+def test_provider_errors_are_actionable(monkeypatch, status, code, expected):
+    from urllib.error import HTTPError
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    error = HTTPError(
+        "https://api.openai.com/v1/responses",
+        status,
+        "test",
+        {},
+        io.BytesIO(json.dumps({"error": {"code": code}}).encode()),
+    )
+    with patch("urllib.request.urlopen", side_effect=error):
+        with pytest.raises(stylist.StylistUnavailable, match=expected):
+            stylist.suggest("Help style my outfit", [], [])

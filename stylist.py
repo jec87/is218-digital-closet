@@ -113,6 +113,27 @@ def suggest(prompt, wardrobe, conversation):
                 }
             )
         return {"reply": suggestion["reply"][:2000], "outfits": outfits}
+    except urllib.error.HTTPError as error:
+        code = ""
+        try:
+            detail = json.loads(error.read(16_000)).get("error", {})
+            if isinstance(detail, dict):
+                code = detail.get("code", "")
+        except (ValueError, OSError):
+            pass
+        if code == "insufficient_quota":
+            message = "The OpenAI project has no available API credits or has reached its usage limit. Check its billing and limits."
+        elif error.code == 401:
+            message = "OpenAI rejected the configured API key. Update OPENAI_API_KEY in the hosting repository secrets and redeploy."
+        elif error.code in (403, 404):
+            message = "The OpenAI project could not access the configured model. Check model permissions and OPENAI_MODEL."
+        elif error.code == 429:
+            message = (
+                "OpenAI is rate limiting requests. Please wait a moment and try again."
+            )
+        else:
+            message = "OpenAI returned a service error. Please try again shortly."
+        raise StylistUnavailable(message) from None
     except (
         urllib.error.URLError,
         TimeoutError,

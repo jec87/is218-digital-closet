@@ -58,7 +58,7 @@ def test_registration(client):
 def test_login(client):
     register(client)
     response = login(client)
-    assert b"My Closet" in response.data
+    assert b"My wardrobe" in response.data
 
 
 def test_wrong_password(client):
@@ -109,7 +109,7 @@ def test_account_update(client):
     assert b"Account updated successfully" in response.data
     logout(client)
     response = login(client, "updatedstudent")
-    assert b"My Closet" in response.data
+    assert b"My wardrobe" in response.data
 
 
 def test_protected_history(client):
@@ -284,7 +284,7 @@ def test_clothing_categories(client):
 
     assert b"Personal Shirt" in response.data
     assert b"Shirts" in response.data
-    assert b"1 items" in response.data
+    assert b"1 uploaded piece" in response.data
 
 
 def test_invalid_category(client):
@@ -440,7 +440,7 @@ def test_password_update(client):
         "password": "newpassword456"
     })
 
-    assert b"My Closet" in response.data
+    assert b"My wardrobe" in response.data
 
 
 def test_password_update_wrong_current_password(client):
@@ -457,7 +457,7 @@ def test_password_update_wrong_current_password(client):
 
     logout(client)
     response = login(client)
-    assert b"My Closet" in response.data
+    assert b"My wardrobe" in response.data
 
 
 def test_password_update_too_short(client):

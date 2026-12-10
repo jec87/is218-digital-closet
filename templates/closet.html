@@ -1,82 +1,105 @@
 {% extends "base.html" %}
 {% block content %}
-<span class="eyebrow">THE WARDROBE EDIT</span>
-<h1>My Closet.</h1>
-<p>Welcome, {{ current_user.username }}. Create your next favorite outfit.</p>
-
-<section class="save-panel">
-    <span class="eyebrow">PERSONALIZE YOUR WARDROBE</span>
-    <h2>Upload Your Own Clothing</h2>
-    <p>Add a photo of clothing you actually own.</p>
-    <form action="{{ url_for('upload_clothing') }}" method="post" enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <label for="photo-name">Clothing Name</label>
-        <input id="photo-name" name="name" maxlength="100"
-               placeholder="e.g. My Favorite Sweater" required>
-        <label for="category">Category</label>
-        <select id="category" name="category" required>
-            {% for category in categories %}
-            <option value="{{ category }}">{{ category }}</option>
-            {% endfor %}
-        </select>
-        <label for="photo">Clothing Photo</label>
-        <input id="photo" type="file" name="photo"
-               accept="image/jpeg,image/png,image/webp" required>
-        <button>Upload Clothing</button>
-    </form>
-</section>
-
-<form method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <div class="clothing-grid">
-        {% for item, emoji in clothing.items() %}
-        <label class="clothing-card">
-            <input type="checkbox" name="items" value="{{ item }}">
-            <span class="clothing-image">{{ emoji }}</span>
-            <strong>{{ item }}</strong>
-        </label>
-        {% endfor %}
-
-    </div>
-    <h2>My Personal Wardrobe</h2>
-    <p>Open a category to browse your uploaded clothing.</p>
-
-    {% for category in categories %}
-    {% set group = photos | selectattr("category", "equalto", category) | list %}
-    <details class="wardrobe-folder">
-        <summary>
-            {{ category }}
-            <span>{{ group | length }} items</span>
-        </summary>
-        <div class="clothing-grid">
-            {% for photo in group %}
-            <div class="personal-item">
-                <label class="clothing-card">
-                    <input type="checkbox" name="items" value="photo:{{ photo.id }}">
-                    <img class="uploaded-photo"
-                         src="{{ url_for('clothing_photo', photo_id=photo.id) }}"
-                         alt="{{ photo.name }}">
-                    <strong>{{ photo.name }}</strong>
-                </label>
-                <button type="submit"
-                        class="delete-clothing"
-                        formaction="{{ url_for('delete_clothing', photo_id=photo.id) }}"
-                        formnovalidate
-                        onclick="return confirm('Remove this clothing item?')">
-                    Delete
-                </button>
-            </div>
-            {% else %}
-            <p>No clothing uploaded in this category yet.</p>
-            {% endfor %}
+<div class="workspace-heading">
+    <div>
+<span class="eyebrow">YOUR PERSONAL COLLECTION</span>
+<h1>My wardrobe</h1>
+<p>{{ photos|length }} uploaded pieces · Make the most of what you own.</p>
+</div>
+    <details class="upload-drawer" id="add-clothing">
+        <summary>Add clothing +</summary>
+        <div class="upload-body">
+            <div class="upload-title">
+<h2>Add a piece</h2>
+<button type="button" class="text-button" data-close-upload aria-label="Close add clothing">×</button>
+</div>
+            <form action="{{ url_for('upload_clothing') }}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="photo-name">Clothing name</label>
+<input id="photo-name" name="name" maxlength="100" placeholder="e.g. Black linen shirt" required>
+                <label for="category">Category</label>
+<select id="category" name="category" required>{% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}</select>
+                <label for="photo">Clothing photo</label>
+<input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+                <button>Upload clothing</button>
+            </form>
         </div>
     </details>
-    {% endfor %}
-
-    <section class="save-panel">
-        <label for="name">Outfit Name</label>
-        <input id="name" name="name" placeholder="e.g. Sunday Coffee Date" maxlength="100" required>
-        <button>Save Outfit</button>
-    </section>
+</div>
+<form method="post" id="wardrobe-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="wardrobe-workspace">
+        <section class="wardrobe-browser" aria-label="Wardrobe pieces">
+            <div class="wardrobe-toolbar">
+<label class="search-label" for="wardrobe-search">Search pieces<input id="wardrobe-search" type="search" placeholder="Search your wardrobe…">
+</label>
+<span class="wardrobe-count" id="visible-count">{{ photos|length }} pieces</span>
+</div>
+            <div class="category-tabs" role="group" aria-label="Filter clothing category">
+<button type="button" data-category="all" aria-pressed="true">All</button>{% for category in categories %}<button type="button" data-category="{{ category }}" aria-pressed="false">{{ category }}</button>{% endfor %}</div>
+            <div class="personal-grid">
+                {% for photo in photos %}
+                <article class="wardrobe-piece" data-name="{{ photo.name }}" data-piece-category="{{ photo.category }}" data-owned="true">
+                    <label class="piece-selector">
+<input type="checkbox" name="items" value="photo:{{ photo.id }}" data-piece-name="{{ photo.name }}" data-image="{{ url_for('clothing_photo',photo_id=photo.id) }}" aria-label="Select {{ photo.name }}">
+<img src="{{ url_for('clothing_photo',photo_id=photo.id) }}" alt="{{ photo.name }}" loading="lazy">
+<span class="piece-caption">
+<strong>{{ photo.name }}</strong>
+<small>{{ photo.category }}</small>
+</span>
+</label>
+                    <button type="submit" class="piece-delete" formaction="{{ url_for('delete_clothing',photo_id=photo.id) }}" formnovalidate onclick="return confirm('Remove this clothing item?')" aria-label="Delete {{ photo.name }}">Remove</button>
+                </article>
+                {% else %}
+                <div class="wardrobe-onboarding">
+<div class="onboarding-photo" aria-hidden="true">
+</div>
+<div>
+<h2>A wardrobe that's yours.</h2>
+<p>Add photos of your clothes to start mixing and matching.</p>
+<button type="button" data-open-upload>Add your first piece +</button>
+<p class="onboarding-hint">You can also try the sample pieces below.</p>
+</div>
+</div>
+                {% endfor %}
+            </div>
+            <p id="no-matches" hidden>No pieces match your search or category.</p>
+            <details class="sample-drawer" {% if not photos %}open{% endif %}>
+                <summary>Try sample pieces <span>{{ clothing|length }} examples</span>
+</summary>
+                <p>Explore the outfit builder with these sample options.</p>
+                <div class="sample-grid">
+                    {% for item in clothing %}
+                    <label class="sample-piece" data-name="{{ item }}" data-piece-category="{{ sample_categories[item] }}">
+<input type="checkbox" name="items" value="{{ item }}" data-piece-name="{{ item }}" aria-label="Select {{ item }}">
+<span>
+<strong>{{ item }}</strong>
+<small>{{ sample_categories[item] }} · Sample</small>
+</span>
+</label>
+                    {% endfor %}
+                </div>
+            </details>
+        </section>
+        <aside class="outfit-builder" aria-labelledby="builder-title">
+            <div class="builder-heading">
+<h2 id="builder-title">Outfit builder</h2>
+<span id="selected-count" aria-live="polite">0 selected</span>
+</div>
+            <div id="selected-pieces">
+<p class="selection-empty">Select pieces from your wardrobe to put a look together.</p>
+</div>
+            <label for="name">Outfit name</label>
+<input id="name" name="name" placeholder="e.g. Sunday coffee" maxlength="100" required>
+            <button class="save-outfit">Save outfit</button>
+<button type="button" class="text-button clear-selection" id="clear-selection">Clear selection</button>
+            <a class="assistant-shortcut" href="{{ url_for('outfit_stylist') }}">
+<strong>Need a second opinion?</strong>
+<span>Ask your outfit assistant →</span>
+</a>
+        </aside>
+    </div>
 </form>
+<script src="{{ url_for('static',filename='wardrobe.js') }}" defer>
+</script>
 {% endblock %}
