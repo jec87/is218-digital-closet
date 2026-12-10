@@ -8,6 +8,11 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <label for="username">Username</label>
         <input id="username" name="username" value="{{ current_user.username }}" maxlength="50" required>
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email"
+               value="{{ account_email|default('', true) }}"
+               autocomplete="email" maxlength="254">
+        <small>Enter your current password to add or verify an email. {% if email_verified %}Email verified.{% else %}Email not verified.{% endif %}</small>
         <label for="current_password">Current Password</label>
         <input type="password" id="current_password"
                name="current_password" autocomplete="current-password">

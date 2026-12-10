@@ -225,3 +225,8 @@ instance/
 .env
 *.sqlite
 *.sqlite3
+
+.env.*
+.DS_Store
+*.before-*
+*.email-backup

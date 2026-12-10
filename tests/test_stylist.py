@@ -11,7 +11,7 @@ from app import create_app
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     app = create_app(
         {
             "TESTING": True,
@@ -30,7 +30,7 @@ def post(client, path, data):
 
 
 def sign_in(client, username="styling-user"):
-    post(client, "/register", {"username": username, "password": "test-password"})
+    post(client, "/register", {"username": username, "email": f"{username}@example.com", "password": "test-password"})
     post(client, "/login", {"username": username, "password": "test-password"})
 
 
@@ -57,9 +57,10 @@ def test_assistant_requires_login_and_csrf(client):
 
 def test_missing_key(client, monkeypatch):
     sign_in(client)
-    monkeypatch.delenv("OPENAI_API_KEY")
-    assert chat(client).status_code == 503
-    assert b"waiting for its OpenAI" in client.get("/stylist").data
+    monkeypatch.delenv("GEMINI_API_KEY")
+    response = chat(client)
+    assert response.status_code == 503
+    assert "waiting for its Google Gemini" in response.json["error"]
 
 
 def test_private_wardrobe_and_save(client, monkeypatch):
@@ -117,7 +118,7 @@ def test_rate_limit_and_failure(client, monkeypatch):
 
 
 def test_provider_failure_and_unknown_items(monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 
     class Response:
         def __enter__(self):
@@ -170,16 +171,16 @@ def test_saved_inspiration_keeps_photo(client):
     assert b"Everyday Casual" in response.data
 
 
-def test_openai_payload_and_valid_result(monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    wardrobe = [
-        {
-            "id": "photo:7",
-            "name": "Blue shirt",
-            "category": "Shirts",
-            "source": "your closet",
-        }
-    ]
+def test_gemini_payload_and_valid_result(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+    wardrobe = [{
+        "id": "photo:7",
+        "name": "Blue shirt",
+        "category": "Shirts",
+        "source": "your closet",
+    }]
 
     class Response:
         def __enter__(self):
@@ -189,45 +190,43 @@ def test_openai_payload_and_valid_result(monkeypatch):
             pass
 
         def read(self, limit):
-            return json.dumps(
-                {
-                    "status": "completed",
-                    "output": [
-                        {
-                            "type": "message",
-                            "content": [
-                                {
-                                    "type": "output_text",
-                                    "text": json.dumps(
-                                        {
-                                            "reply": "Try your blue shirt.",
-                                            "outfits": [
-                                                {
-                                                    "name": "Blue day",
-                                                    "reason": "An easy base.",
-                                                    "items": ["photo:7"],
-                                                }
-                                            ],
-                                        }
-                                    ),
-                                }
-                            ],
-                        }
-                    ],
-                }
-            ).encode()
+            suggestion = {
+                "reply": "Try your blue shirt.",
+                "outfits": [{
+                    "name": "Blue day",
+                    "reason": "An easy base.",
+                    "items": ["photo:7"],
+                }],
+            }
+            return json.dumps({
+                "candidates": [{
+                    "finishReason": "STOP",
+                    "content": {
+                        "parts": [{"text": json.dumps(suggestion)}]
+                    },
+                }]
+            }).encode()
 
     def fake_request(request, timeout):
         payload = json.loads(request.data)
-        assert request.full_url == "https://api.openai.com/v1/responses"
-        assert payload["store"] is False
-        assert payload["text"]["format"]["strict"] is True
-        assert "Blue shirt" in payload["instructions"]
+
+        assert request.full_url == (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            "gemini-2.5-flash-lite:generateContent"
+        )
+        assert payload["generationConfig"]["responseMimeType"] == "application/json"
+        assert "responseJsonSchema" in payload["generationConfig"]
+        assert "Blue shirt" in payload["systemInstruction"]["parts"][0]["text"]
+        assert request.get_header("X-goog-api-key") == "test-key"
+        assert "Class outfit?" in payload["contents"][0]["parts"][0]["text"]
+
         return Response()
 
     with patch("urllib.request.urlopen", side_effect=fake_request):
         result = stylist.suggest("Class outfit?", wardrobe, [])
+
     assert result["outfits"][0]["items"] == wardrobe
+    assert result["reply"] == "Try your blue shirt."
 
 
 def test_existing_database_migrates_without_losing_outfits(tmp_path):
@@ -254,15 +253,15 @@ def test_existing_database_migrates_without_losing_outfits(tmp_path):
 @pytest.mark.parametrize(
     "status,code,expected",
     [
-        (429, "insufficient_quota", "API credits"),
+        (429, "insufficient_quota", "usage limit"),
         (401, "invalid_api_key", "API key"),
-        (404, "model_not_found", "configured model"),
+        (404, "model_not_found", "Gemini model"),
     ],
 )
 def test_provider_errors_are_actionable(monkeypatch, status, code, expected):
     from urllib.error import HTTPError
 
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     error = HTTPError(
         "https://api.openai.com/v1/responses",
         status,

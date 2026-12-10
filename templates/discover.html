@@ -8,42 +8,35 @@
 </div>
 <a class="button-link" href="{{ url_for('outfit_stylist') }}">Style my closet →</a>
 </div>
-<div class="style-filters" role="group" aria-label="Filter outfit styles">
-<button type="button" data-style="all" aria-pressed="true">All looks</button>
-{% for look_id, look in inspiration.items() %}<button type="button" data-style="{{ look_id }}" aria-pressed="false">{{ look.name }}</button>
-{% endfor %}</div>
-<div class="discover-grid photo-board">
+<section class="live-discover">
+    
+    
+    
 
-{% for look_id, look in inspiration.items() %}
+    <form id="fashion-search">
+        <input id="fashion-query" type="search"
+               placeholder="Search outfits, styles, aesthetics...">
+        <button type="submit">Search</button>
+    </form>
 
-{% set photo = photos[look_id] %}
-<article class="inspiration-card" data-look="{{ look_id }}" id="look-{{ look_id }}">
-<a href="{{ url_for('discover_look',look_id=look_id) }}" class="look-photo-link" aria-label="Shop similar pieces for {{ look.name }}">
-<img class="look-photo" src="{{ url_for('static',filename='inspiration/' + photo.file) }}" alt="{{ photo.alt }}" loading="lazy" width="700" height="1050">
-</a>
-<div class="inspiration-content">
-<span class="eyebrow">{{ look.style }}</span>
-<h2>{{ look.name }}</h2>
-<p class="photo-credit">
-<a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer">{{ photo.credit }}</a>
-</p>
-<p class="photo-caption">Try with sample closet pieces</p>
-<ul class="look-pieces">
-{% for item in look['items'] %}<li>{{ item }}</li>
-{% endfor %}</ul>
-<a class="shop-look-link" href="{{ url_for('discover_look',look_id=look_id) }}">Shop similar pieces</a>
-<div class="look-actions">
-<form method="post" action="{{ url_for('save_inspiration',look_id=look_id) }}">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-<button>Save this look</button>
-</form>
-<a href="https://www.pinterest.com/search/pins/?q={{ photo.query|urlencode }}" target="_blank" rel="noopener noreferrer">Explore on Pinterest</a>
-</div>
-</div>
-</article>
+    <div class="fashion-filters">
+        <button data-fashion="all">For you</button>
+        <button data-fashion="korean">Korean fashion</button>
+        <button data-fashion="minimalist">Minimalist</button>
+        <button data-fashion="streetwear">Streetwear</button>
+        <button data-fashion="old-money">Old money</button>
+        <button data-fashion="casual">Casual</button>
+        <button data-fashion="date-night">Date night</button>
+        <button data-fashion="athleisure">Athleisure</button>
+        <button data-fashion="winter">Winter</button>
+        <button data-fashion="summer">Summer</button>
+    </div>
 
-{% endfor %}
-</div>
-<script src="{{ url_for('static',filename='discover.js') }}" defer>
-</script>
+    <div id="fashion-feed"></div>
+    <p id="fashion-status" role="status"></p>
+    <button id="fashion-more" type="button">Load more looks</button>
+    <div id="fashion-sentinel"></div>
+</section>
+
+<script src="{{ url_for('static', filename='discover.js') }}" defer></script>
 {% endblock %}

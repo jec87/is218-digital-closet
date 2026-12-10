@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap');
 * {
   box-sizing: border-box;
 }
@@ -1875,3 +1876,1360 @@ textarea:focus-visible {
         max-height: calc(100dvh - 24px);
     }
 }
+
+/* Dynamic fashion discovery */
+
+.live-discover {
+    margin-top: 50px;
+    padding-top: 32px;
+    border-top: 1px solid #ddd;
+}
+
+#fashion-search {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+#fashion-query {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #ddd;
+    border-radius: 30px;
+    padding: 14px 20px;
+    background: #f5f5f5;
+}
+
+.fashion-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.fashion-filters button {
+    background: #f3f3f3;
+    color: #222;
+    border: 1px solid #ddd;
+    border-radius: 30px;
+    padding: 10px 16px;
+    font-size: 13px;
+    width: auto;
+}
+
+.fashion-filters button:hover,
+.fashion-filters button.active {
+    background: #222;
+    color: white;
+}
+
+#fashion-feed {
+    columns: 4;
+    column-gap: 16px;
+}
+
+.fashion-card {
+    display: inline-block;
+    width: 100%;
+    break-inside: avoid;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: white;
+    border: 1px solid #e8e8e8;
+}
+
+.fashion-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.fashion-card img:hover {
+    opacity: 0.9;
+}
+
+.fashion-details {
+    padding: 12px;
+}
+
+.fashion-details small {
+    font-size: 10px;
+    color: #777;
+}
+
+.fashion-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 12px 0 4px;
+}
+
+.fashion-details details a {
+    display: block;
+    padding: 8px;
+    margin-top: 5px;
+    background: #f5f5f5;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+#fashion-more {
+    display: block;
+    margin: 24px auto;
+}
+
+#fashion-more[hidden] {
+    display: none;
+}
+
+#fashion-status {
+    text-align: center;
+    color: #777;
+}
+
+#fashion-sentinel {
+    height: 1px;
+}
+
+@media (max-width: 1100px) {
+    #fashion-feed { columns: 3; }
+}
+
+@media (max-width: 750px) {
+    #fashion-feed { columns: 2; }
+}
+
+@media (max-width: 400px) {
+    #fashion-feed { columns: 1; }
+}
+
+/* Unified Discover page */
+
+.live-discover {
+    margin-top: 20px;
+    padding-top: 0;
+    border-top: none;
+}
+
+#fashion-search {
+    margin-top: 0;
+}
+
+#fashion-search button {
+    border-radius: 30px;
+    padding: 12px 24px;
+    width: auto;
+}
+
+.fashion-filters {
+    margin-bottom: 24px;
+}
+
+
+/* Editorial wardrobe — scoped to the closet page */
+.editorial-wardrobe { --paper:#f6f4ef; --ink:#25251f; --line:#dedbd3; color:var(--ink); }
+.editorial-wardrobe .workspace-heading { border-bottom:1px solid var(--line); padding-bottom:24px; margin-bottom:26px; }
+.editorial-wardrobe h1 { font: normal clamp(36px,4vw,56px)/1.1 Georgia,serif; letter-spacing:-1.8px; }
+.editorial-wardrobe .workspace-heading p { color:#6c685f; font-size:13px; }
+.editorial-wardrobe .wardrobe-workspace { gap:32px; grid-template-columns:minmax(0,1fr) minmax(240px,290px); }
+.editorial-wardrobe .upload-drawer > summary { background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:2px; }
+.editorial-wardrobe .upload-body { position:fixed; top:50%; left:50%; right:auto; transform:translate(-50%,-50%); width:420px; max-height:85vh; overflow:auto; z-index:1000; border-radius:4px; box-shadow:0 0 0 100vmax #201d194d,0 16px 48px #201d1933; }
+.editorial-wardrobe .category-tabs { border-bottom:1px solid var(--line); gap:16px; padding-bottom:0; }
+.editorial-wardrobe .category-tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; padding:10px 2px; color:#6c685f; background:transparent; }
+.editorial-wardrobe .category-tabs button[aria-pressed=true] { background:transparent; border-bottom-color:var(--ink); color:var(--ink); }
+.editorial-wardrobe .personal-grid { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:18px; align-items:start; }
+.editorial-wardrobe .add-piece-tile { order:-1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:100%; aspect-ratio:4/5; background:var(--paper); border:1px dashed #a7a297; color:var(--ink); border-radius:3px; }
+.editorial-wardrobe .add-piece-tile:hover { background:#ebe7de; }
+.editorial-wardrobe .add-piece-tile > span { font:normal 38px Georgia,serif; }
+.editorial-wardrobe .add-piece-tile small { font-weight:400; color:#6c685f; }
+.editorial-wardrobe .wardrobe-piece { border:0; border-radius:3px; }
+.editorial-wardrobe .piece-selector { margin:0 !important; }
+.editorial-wardrobe .piece-selector img { height:auto; aspect-ratio:4/5; padding:8px; background:var(--paper); border-radius:3px; }
+.editorial-wardrobe .piece-caption { padding:10px 2px 4px; }
+.editorial-wardrobe .piece-caption strong { font-size:13px; }
+.editorial-wardrobe .piece-caption small,.editorial-wardrobe .piece-delete { color:#6c685f; }
+.editorial-wardrobe .piece-delete { padding:4px 2px; }
+.editorial-wardrobe .outfit-builder { background:var(--paper); border:0; border-radius:3px; padding:22px; }
+.editorial-wardrobe .builder-heading h2,.editorial-wardrobe .section-heading h2 { font:normal 24px Georgia,serif; }
+.editorial-wardrobe .selection-empty { background:transparent; border:0; color:#6c685f; padding:22px 0; }
+.editorial-wardrobe #selected-pieces { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.editorial-wardrobe .selection-empty { grid-column:1/-1; }
+.editorial-wardrobe .selected-piece { position:relative; display:flex; flex-direction:column; align-items:stretch; background:white; padding:8px; border:0; }
+.editorial-wardrobe .selected-piece img { width:100%; height:auto; aspect-ratio:1; }
+.editorial-wardrobe .selected-piece button { position:absolute; right:3px; top:3px; background:white; color:var(--ink); border:0; }
+.editorial-wardrobe .save-outfit { border-radius:2px; }
+.editorial-wardrobe .sample-piece { border-radius:2px; border-color:var(--line); }
+.editorial-wardrobe .inspiration-strip-grid img { border-radius:3px; }
+@media(max-width:850px){.editorial-wardrobe .wardrobe-workspace{grid-template-columns:1fr}.editorial-wardrobe .outfit-builder{position:static}}
+@media(max-width:480px){.editorial-wardrobe .personal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-wardrobe .workspace-heading{flex-wrap:wrap}}
+
+/* Personal Fashion Diary */
+:root {
+  --app-ink: #30252a;
+  --app-muted: #806b73;
+  --app-line: #ead5dc;
+  --app-soft: #fff5f7;
+}
+
+body {
+  background: #fff9f4;
+  color: #30252a;
+}
+
+.app-shell > main {
+  background-color: #fff9f4;
+  background-image: radial-gradient(#e9d5d8 0.7px, transparent 0.7px);
+  background-size: 22px 22px;
+}
+
+.app-navigation {
+  background: #f5dce4;
+  border-right: 1px solid #e4bdca;
+}
+
+.app-brand {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 27px;
+  color: #913f56;
+}
+
+.app-brand span {
+  font-style: normal;
+  letter-spacing: 2px;
+}
+
+.app-navigation nav a {
+  color: #65434f;
+  padding: 14px;
+  border-radius: 5px 15px 15px 5px;
+}
+
+.app-navigation nav a[aria-current="page"] {
+  background: #fff9f4;
+  color: #913f56;
+  border-left: 3px solid #913f56;
+}
+
+.app-navigation nav a:hover {
+  background: #fff0f4;
+}
+
+h1 {
+  font-family: Georgia, serif !important;
+  font-style: italic;
+  font-size: clamp(36px, 4vw, 52px);
+  color: #913f56;
+  font-weight: 400;
+}
+
+h2, h3 {
+  font-family: Georgia, serif;
+  color: #56303e;
+}
+
+.eyebrow {
+  color: #913f56;
+  letter-spacing: 3px;
+}
+
+button, .button-link {
+  background: #913f56;
+  border-color: #913f56;
+  border-radius: 7px;
+}
+
+button:hover, .button-link:hover {
+  background: #713044;
+}
+
+.workspace-heading {
+  padding-bottom: 22px;
+  border-bottom: 1px solid #d9a8b7;
+}
+
+.category-tabs button {
+  background: transparent;
+  color: #80616c;
+}
+
+.category-tabs button[aria-pressed="true"] {
+  background: #f5dce4;
+  color: #913f56;
+  border-color: #e4bdca;
+}
+
+.wardrobe-piece {
+  background: #fff;
+  padding: 9px;
+  border: 1px solid #ead5dc;
+  border-radius: 3px;
+  box-shadow: 2px 5px 10px #6b354511;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.wardrobe-piece:hover {
+  transform: translateY(-4px) rotate(-1deg);
+  box-shadow: 3px 8px 18px #6b354522;
+}
+
+.piece-selector img {
+  background: #f8edf0;
+  border-radius: 0;
+}
+
+.piece-caption {
+  padding: 12px 5px;
+}
+
+.piece-caption strong {
+  font-family: Georgia, serif;
+  font-size: 16px;
+}
+
+.outfit-builder {
+  position: relative;
+  background: #fffdf8;
+  border: 1px solid #e5c6cf;
+  border-radius: 4px;
+  box-shadow: 5px 6px 0 #ecd2db;
+}
+
+.outfit-builder::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 36%;
+  width: 85px;
+  height: 22px;
+  background: #e8a5b599;
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+
+#selected-pieces {
+  background-color: #fff5f7;
+  background-image: radial-gradient(#dec2cb 1px, transparent 1px);
+  background-size: 15px 15px;
+  border: 1px dashed #d9a8b7;
+}
+
+.sample-piece {
+  background: #fffdf8;
+  border: 1px solid #ead5dc;
+  border-radius: 5px;
+}
+
+.sample-piece:has(input:checked) {
+  background: #f5dce4;
+  border-color: #913f56;
+}
+
+.assistant-shortcut {
+  background: #f5dce4;
+  color: #913f56;
+  border: none;
+  padding: 15px;
+  border-radius: 3px;
+}
+
+.inspiration-strip-grid a {
+  background: white;
+  padding: 9px;
+  border-radius: 3px;
+  box-shadow: 3px 5px 10px #6b354518;
+}
+
+.inspiration-strip-grid img {
+  border-radius: 0;
+}
+
+.inspiration-strip-grid span {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+.upload-body, .auth, .outfit {
+  background: #fffdf8;
+  border-color: #e5c6cf;
+}
+
+.upload-drawer summary {
+  background: #913f56;
+  color: white;
+}
+
+.chat-panel {
+  border-color: #d9a8b7;
+  background: #fff9f4;
+}
+
+.chat-panel-header {
+  background: #f5dce4;
+  color: #56303e;
+}
+
+.chat-bubble.assistant,
+.chat-message.assistant {
+  background: #f5dce4;
+  color: #56303e;
+}
+
+.chat-bubble.user,
+.chat-message.user {
+  background: #913f56;
+  color: white;
+}
+
+.account-avatar {
+  background: #913f56;
+  color: white;
+}
+
+input[type="checkbox"] {
+  accent-color: #913f56;
+}
+
+::selection {
+  background: #f5c4d3;
+  color: #56303e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wardrobe-piece {
+    transition: none;
+  }
+  .wardrobe-piece:hover {
+    transform: none;
+  }
+}
+
+/* Fashion scrapbook visual details */
+
+.diary-banner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f3dbe3;
+  border: 1px solid #e4bccb;
+  min-height: 290px;
+  margin-bottom: 36px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.diary-intro {
+  padding: 35px;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+}
+
+.diary-edition {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #913f56;
+}
+
+.diary-intro h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 4vw, 55px);
+  line-height: 1.05;
+  font-weight: 400;
+  margin: 20px 0;
+  color: #56303e;
+}
+
+.diary-intro h2 em {
+  color: #a34b65;
+}
+
+.diary-intro a {
+  display: inline-block;
+  border-bottom: 1px solid #913f56;
+  text-decoration: none;
+  font-size: 13px;
+  color: #913f56;
+  padding-bottom: 4px;
+}
+
+.diary-collage {
+  position: relative;
+  min-height: 310px;
+}
+
+.diary-photo {
+  position: absolute;
+  width: 43%;
+  padding: 9px 9px 15px;
+  background: #fffdf8;
+  box-shadow: 4px 6px 14px #65304026;
+  margin: 0;
+}
+
+.diary-photo img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.diary-photo figcaption {
+  text-align: center;
+  font-family: "Bradley Hand", cursive;
+  font-size: 15px;
+  margin-top: 8px;
+  color: #704453;
+}
+
+.photo-one {
+  top: 28px;
+  left: 4%;
+  transform: rotate(-9deg);
+}
+
+.photo-two {
+  top: 42px;
+  left: 43%;
+  transform: rotate(8deg);
+}
+
+.diary-photo::before {
+  content: "";
+  position: absolute;
+  width: 65px;
+  height: 21px;
+  background: #f7e6b8cc;
+  top: -10px;
+  left: 30%;
+  transform: rotate(-5deg);
+}
+
+.diary-note {
+  position: absolute;
+  bottom: 17px;
+  right: 5%;
+  background: #fff0b9;
+  color: #77534a;
+  padding: 15px 20px;
+  font-family: "Bradley Hand", cursive;
+  font-size: 17px;
+  line-height: 1.4;
+  transform: rotate(-7deg);
+  box-shadow: 3px 4px 8px #56303e20;
+  z-index: 3;
+}
+
+.diary-star {
+  position: absolute;
+  right: 3%;
+  top: 5px;
+  font-size: 48px;
+  color: #913f56;
+}
+
+/* Paper-style clothing cards */
+
+.wardrobe-piece {
+  overflow: visible;
+  margin-top: 10px;
+}
+
+.wardrobe-piece::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 30%;
+  width: 40%;
+  height: 18px;
+  background: #e8b5c3bb;
+  transform: rotate(-4deg);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wardrobe-piece:nth-child(even)::before {
+  background: #e8d9b8cc;
+  transform: rotate(4deg);
+}
+
+.piece-caption strong {
+  font-family: "Bradley Hand", Georgia, serif;
+  font-size: 17px;
+}
+
+.app-brand::after {
+  content: "♡";
+  display: block;
+  font-size: 25px;
+  margin-top: 8px;
+  color: #a34b65;
+}
+
+.app-navigation nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-navigation nav a::before {
+  font-size: 20px;
+  width: 23px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.app-navigation nav a[href$="/closet"]::before {
+  content: "♧";
+}
+
+.app-navigation nav a[href$="/discover"]::before {
+  content: "✧";
+}
+
+.app-navigation nav a[href$="/history"]::before {
+  content: "♡";
+}
+
+.app-navigation nav a[href$="/stylist"]::before {
+  content: "✎";
+}
+
+.app-navigation nav a[href$="/account"]::before {
+  content: "◎";
+}
+
+/* Outfit collage */
+
+#selected-pieces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  min-height: 210px;
+}
+
+#selected-pieces .selection-empty {
+  grid-column: 1 / -1;
+  align-self: center;
+  font-family: "Bradley Hand", Georgia, serif;
+  font-size: 19px;
+  text-align: center;
+  color: #956779;
+}
+
+#selected-pieces .selected-piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  background: white;
+  border: 1px solid #ead5dc;
+  box-shadow: 2px 3px 5px #56303e12;
+}
+
+#selected-pieces .selected-piece img {
+  width: 100%;
+  height: 100px;
+  object-fit: contain;
+}
+
+#selected-pieces .selected-piece button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+
+#selected-pieces .selected-piece span {
+  font-family: Georgia, serif;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Discover magazine styling */
+
+.discover-heading h1 {
+  font-size: clamp(40px, 5vw, 65px);
+}
+
+.style-filters button {
+  background: #fff9f4;
+  border-color: #e4bdca;
+  color: #913f56;
+}
+
+.style-filters button[aria-pressed="true"] {
+  background: #913f56;
+  color: white;
+}
+
+.inspiration-card {
+  border-radius: 4px;
+  border: 5px solid white;
+  box-shadow: 3px 5px 12px #56303e15;
+}
+
+@media (max-width: 850px) {
+  .diary-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .diary-collage {
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 480px) {
+  .diary-intro {
+    padding: 24px;
+  }
+
+  .diary-photo img {
+    height: 155px;
+  }
+
+  .diary-collage {
+    min-height: 270px;
+  }
+
+  .diary-note {
+    font-size: 14px;
+  }
+}
+
+/* ===== THE DIGITAL FASHION SCRAPBOOK ===== */
+
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap');
+
+:root {
+  --paper: #fffaf0;
+  --rose: #dba2b5;
+  --berry: #913f56;
+  --handwriting: "Caveat", "Bradley Hand", cursive;
+}
+
+body {
+  background: #e9d5cf;
+}
+
+/* Notebook cover */
+
+.app-navigation {
+  background-color: #e8b6c6;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 3px,
+    #ffffff12 4px,
+    transparent 5px
+  );
+  border-right: 8px solid #c68fa2;
+  position: relative;
+  box-shadow: 5px 0 12px #69433920;
+}
+
+.app-navigation::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -16px;
+  width: 24px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    #786c65 28px,
+    #c9c3b9 31px,
+    #645c56 34px,
+    transparent 35px,
+    transparent 55px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+.app-brand {
+  background: #fffaf0;
+  padding: 20px 12px;
+  transform: rotate(-4deg);
+  box-shadow: 3px 5px 0 #a56b8030;
+  font-family: var(--handwriting);
+  font-size: 38px;
+  line-height: 1;
+  text-align: center;
+}
+
+.app-navigation nav a {
+  margin: 7px 0;
+  border-radius: 2px;
+  font-family: var(--handwriting);
+  font-size: 24px;
+}
+
+.app-navigation nav a[aria-current="page"] {
+  background: #fff4cb;
+  transform: rotate(-2deg);
+  box-shadow: 3px 4px 5px #67433420;
+}
+
+/* Real paper background */
+
+.app-shell > main,
+main {
+  background-color: #fffaf0;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 29px,
+      #b8c6cf30 30px,
+      transparent 31px
+    );
+}
+
+/* Torn paper title */
+
+.workspace-heading {
+  position: relative;
+  background: #f4d8df;
+  padding: 25px 30px 35px;
+  margin-bottom: 25px;
+  border: none;
+  clip-path: polygon(
+    0 0, 100% 0, 100% 97%,
+    96% 99%, 92% 96%, 88% 100%,
+    84% 97%, 80% 99%, 76% 96%,
+    72% 100%, 68% 97%, 64% 99%,
+    60% 96%, 56% 100%, 52% 97%,
+    48% 99%, 44% 96%, 40% 100%,
+    36% 97%, 32% 99%, 28% 96%,
+    24% 100%, 20% 97%, 16% 99%,
+    12% 96%, 8% 100%, 4% 97%, 0 99%
+  );
+}
+
+.workspace-heading h1 {
+  font-family: var(--handwriting) !important;
+  font-size: clamp(44px, 5vw, 76px);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.workspace-heading p {
+  font-family: var(--handwriting);
+  font-size: 23px;
+}
+
+/* Paper category tabs */
+
+.category-tabs {
+  gap: 7px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid #c9ac9c;
+  padding-top: 12px;
+}
+
+.category-tabs button {
+  background: #f1cbd7;
+  border: 1px solid #d6aeb9;
+  border-radius: 6px 6px 0 0;
+  padding: 8px 15px;
+  font-family: var(--handwriting);
+  font-size: 20px;
+  color: #65434f;
+}
+
+.category-tabs button:nth-child(3n+2) {
+  background: #f8e7b7;
+}
+
+.category-tabs button:nth-child(3n) {
+  background: #dce5cf;
+}
+
+.category-tabs button[aria-pressed="true"] {
+  background: #fffaf0;
+  color: #913f56;
+  border-bottom: 3px solid #913f56;
+}
+
+/* Polaroid upload card */
+
+.personal-grid {
+  gap: 22px;
+  padding: 20px 8px;
+}
+
+.personal-grid button[data-open-upload] {
+  background: #fff;
+  color: #913f56;
+  border: 10px solid white;
+  outline: 1px solid #ddc9bd;
+  border-bottom-width: 35px;
+  box-shadow: 4px 6px 9px #6e483326;
+  transform: rotate(-3deg);
+  font-family: var(--handwriting);
+  font-size: 23px;
+  position: relative;
+}
+
+.personal-grid button[data-open-upload]::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: 25%;
+  width: 50%;
+  height: 24px;
+  background: #e6a7bbbd;
+  transform: rotate(6deg);
+}
+
+.personal-grid button[data-open-upload]:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+/* Clothing photo scrapbook */
+
+.wardrobe-piece {
+  position: relative;
+  background: #fff;
+  padding: 10px 10px 20px;
+  border-radius: 0;
+  box-shadow: 4px 6px 10px #67433425;
+  transform: rotate(-2deg);
+}
+
+.wardrobe-piece:nth-child(even) {
+  transform: rotate(2deg);
+}
+
+.wardrobe-piece:hover {
+  transform: rotate(0deg) translateY(-4px);
+  z-index: 3;
+}
+
+.piece-caption strong {
+  font-family: var(--handwriting);
+  font-size: 23px;
+}
+
+/* Sample clothing paper cutouts */
+
+.sample-drawer {
+  background: #f8eddb;
+  padding: 22px;
+  border: 1px solid #ddc9bd;
+  box-shadow: 3px 5px 0 #dbc5b8;
+}
+
+.sample-drawer summary {
+  font-family: var(--handwriting);
+  font-size: 29px;
+  color: #913f56;
+}
+
+.sample-grid {
+  gap: 18px;
+  padding: 15px 0;
+}
+
+.sample-grid > label,
+.sample-piece {
+  background: #fffdf6;
+  border: 1px solid #ddc9bd;
+  border-radius: 0;
+  box-shadow: 3px 4px 5px #67433415;
+  transform: rotate(-1deg);
+  padding: 15px;
+}
+
+.sample-grid > label:nth-child(even) {
+  background: #f8dce5;
+  transform: rotate(1deg);
+}
+
+/* Outfit scrapbook page */
+
+.outfit-builder {
+  background-color: #fffdf5;
+  background-image: repeating-linear-gradient(
+    transparent 0px,
+    transparent 27px,
+    #b5c4d23b 28px,
+    transparent 29px
+  );
+  border: 1px solid #d6bca9;
+  box-shadow:
+    4px 4px 0 #ebdfd0,
+    8px 8px 0 #e0cbbb,
+    12px 12px 15px #67433415;
+  border-radius: 0;
+  padding: 24px;
+}
+
+.outfit-builder h2 {
+  font-family: var(--handwriting);
+  font-size: 34px;
+}
+
+.outfit-builder::before {
+  width: 100px;
+  height: 26px;
+  background: #edb8c9b8;
+  transform: rotate(-7deg);
+}
+
+#selected-pieces {
+  background: #f9edda;
+  border: 2px dashed #c8aa96;
+  min-height: 240px;
+}
+
+#selected-pieces .selected-piece {
+  transform: rotate(-3deg);
+  border: 6px solid white;
+  box-shadow: 3px 5px 8px #67433420;
+}
+
+#selected-pieces .selected-piece:nth-child(even) {
+  transform: rotate(3deg);
+}
+
+/* Stylist notebook */
+
+.chat-panel {
+  background: #fffaf0;
+  border: 2px solid #c89baa;
+  box-shadow: 8px 8px 0 #dcb8c6;
+}
+
+.chat-panel-header {
+  background: #eac0ce;
+}
+
+.chat-panel-header h2,
+.chat-panel-header h3 {
+  font-family: var(--handwriting);
+  font-size: 30px;
+}
+
+.chat-panel textarea {
+  background: #fffdf5;
+  border: 1px solid #d9b6c2;
+}
+
+@media (max-width: 700px) {
+  .app-navigation::after {
+    display: none;
+  }
+
+  .app-brand {
+    transform: none;
+  }
+
+  .workspace-heading {
+    padding: 20px;
+  }
+
+  .category-tabs button {
+    font-size: 17px;
+    padding: 6px 10px;
+  }
+}
+
+
+/* ===== Refined scrapbook typography and layout ===== */
+
+:root {
+  --handwriting: "Caveat", cursive;
+  --reading-font: "PT Serif", serif;
+}
+
+/* Only two fonts throughout the website */
+
+body, body * {
+  font-family: var(--reading-font) !important;
+}
+
+h1, h2, h3,
+.app-brand,
+.app-brand *,
+.diary-note,
+.diary-photo figcaption,
+.workspace-heading h1,
+.sample-drawer summary,
+.piece-caption strong {
+  font-family: var(--handwriting) !important;
+}
+
+/* Smaller notebook sidebar */
+
+.app-shell {
+  grid-template-columns: 205px minmax(0, 1fr);
+}
+
+.app-navigation {
+  width: 205px;
+  box-sizing: border-box;
+  min-height: 100vh;
+  height: 100%;
+  padding: 24px 16px;
+  border-right-width: 5px;
+}
+
+.app-brand {
+  font-size: 29px !important;
+  line-height: 1.05;
+  padding: 14px 8px;
+  margin: 0 0 24px;
+  transform: rotate(-3deg);
+}
+
+.app-brand span {
+  font-size: 10px !important;
+  letter-spacing: 1px;
+}
+
+.app-brand::after {
+  font-size: 18px;
+  margin-top: 5px;
+}
+
+/* Compact navigation */
+
+.app-navigation nav {
+  gap: 5px;
+}
+
+.app-navigation nav a {
+  font-family: var(--reading-font) !important;
+  font-size: 14px !important;
+  line-height: 1.4;
+  padding: 12px 9px;
+  margin: 3px 0;
+  min-height: 0;
+  white-space: nowrap;
+  gap: 7px;
+}
+
+.app-navigation nav a::before {
+  font-size: 17px;
+  width: 20px;
+}
+
+.app-navigation nav a[aria-current="page"] {
+  transform: rotate(-1deg);
+  background: #fff4cb;
+}
+
+/* Smaller notebook binding */
+
+.app-navigation::after {
+  right: -11px;
+  width: 18px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 23px,
+    #857b74 24px,
+    #d8d1c8 27px,
+    #746b64 29px,
+    transparent 30px,
+    transparent 48px
+  );
+}
+
+/* Compact fashion collage */
+
+.diary-banner {
+  min-height: 235px;
+  margin-bottom: 24px;
+}
+
+.diary-intro {
+  padding: 25px;
+}
+
+.diary-intro h2 {
+  font-family: var(--handwriting) !important;
+  font-size: clamp(32px, 3.5vw, 49px);
+  line-height: 1.05;
+  margin: 12px 0;
+}
+
+.diary-collage {
+  min-height: 250px;
+}
+
+.diary-photo img {
+  height: 145px;
+}
+
+.diary-note {
+  font-size: 18px;
+}
+
+/* Smaller wardrobe title */
+
+.workspace-heading {
+  padding: 20px 25px 25px;
+  margin-bottom: 20px;
+}
+
+.workspace-heading h1 {
+  font-size: clamp(35px, 4vw, 49px) !important;
+}
+
+.workspace-heading p {
+  font-family: var(--reading-font) !important;
+  font-size: 14px;
+}
+
+/* Cleaner category tabs */
+
+.category-tabs button {
+  font-family: var(--reading-font) !important;
+  font-size: 13px !important;
+  padding: 9px 12px;
+}
+
+/* Smaller upload Polaroid */
+
+.personal-grid button[data-open-upload] {
+  font-size: 15px !important;
+  min-height: 180px;
+  max-height: 230px;
+  border-bottom-width: 22px;
+}
+
+.personal-grid button[data-open-upload] strong {
+  font-size: 17px !important;
+}
+
+.personal-grid button[data-open-upload] span {
+  font-size: 13px;
+}
+
+/* Keep the chatbot inside the screen */
+
+.chat-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: min(350px, calc(100vw - 40px));
+  max-height: calc(100dvh - 40px);
+  box-sizing: border-box;
+  box-shadow: 4px 4px 0 #dcb8c6;
+}
+
+.chat-panel-header h2,
+.chat-panel-header h3 {
+  font-size: 25px;
+}
+
+@media (max-width: 700px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-navigation {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .app-navigation nav a {
+    font-size: 12px !important;
+    white-space: normal;
+  }
+
+  .app-navigation::after {
+    display: none;
+  }
+
+  .diary-collage {
+    min-height: 260px;
+  }
+}
+
+
+/* Fix upload popup clipping */
+
+.workspace-heading {
+  clip-path: none !important;
+  overflow: visible !important;
+  background: transparent !important;
+  isolation: auto !important;
+  z-index: auto !important;
+}
+
+/* Separate decorative torn paper */
+
+.workspace-heading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f4d8df;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: polygon(
+    0 0, 100% 0, 100% 97%,
+    95% 100%, 90% 96%, 85% 99%,
+    80% 96%, 75% 100%, 70% 97%,
+    65% 99%, 60% 96%, 55% 100%,
+    50% 97%, 45% 99%, 40% 96%,
+    35% 100%, 30% 97%, 25% 99%,
+    20% 96%, 15% 100%, 10% 97%,
+    5% 99%, 0 97%
+  );
+}
+
+.workspace-heading:has(.upload-drawer[open]) {
+  z-index: 9999 !important;
+}
+
+.upload-drawer[open] {
+  z-index: 10000 !important;
+}
+
+.upload-drawer[open] .upload-body {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(460px, calc(100vw - 40px)) !important;
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  z-index: 10001 !important;
+  background: #fffaf0;
+  border: 1px solid #d9a8b7;
+  border-radius: 8px;
+  box-shadow: 0 15px 60px #30252a40;
+}
+
+
+/* Remove AI stylist interface */
+.chat-widget,
+.chat-launcher,
+.chat-panel,
+.chat-toggle,
+.assistant-shortcut,
+#chat-widget,
+#chat-panel,
+#chat-toggle,
+#chat-launcher,
+a[href="/stylist"] {
+    display: none !important;
+}
+

@@ -1,13 +1,39 @@
 {% extends "base.html" %}
 {% block content %}
+
+<section class="diary-banner">
+  <div class="diary-intro">
+    <span class="diary-edition">THE STYLE DIARIES / VOL. 01</span>
+    <h2>Wear what<br>makes you, <em>you.</em></h2>
+    <p>Your clothes. Your mood. Your rules.</p>
+    <a href="{{ url_for('discover') }}">Find inspiration ↗</a>
+  </div>
+  <div class="diary-collage">
+    <figure class="diary-photo photo-one">
+      <img src="{{ url_for('static', filename='inspiration/casual.jpg') }}" alt="Casual fashion inspiration">
+      <figcaption>everyday essentials</figcaption>
+    </figure>
+    <figure class="diary-photo photo-two">
+      <img src="{{ url_for('static', filename='inspiration/city-coat.jpg') }}" alt="City fashion inspiration">
+      <figcaption>city girl diaries</figcaption>
+    </figure>
+    <div class="diary-note">
+      a little reminder:<br>
+      dress for yourself ♡
+    </div>
+    <span class="diary-star" aria-hidden="true">✧</span>
+  </div>
+</section>
+
+<div class="editorial-wardrobe">
 <div class="workspace-heading">
     <div>
-<span class="eyebrow">YOUR PERSONAL COLLECTION</span>
+
 <h1>My wardrobe</h1>
-<p>{{ photos|length }} uploaded pieces · Make the most of what you own.</p>
+<p>{{ photos|length }} pieces in your collection</p>
 </div>
     <details class="upload-drawer" id="add-clothing">
-        <summary>Add clothing +</summary>
+        <summary>+ Add clothing</summary>
         <div class="upload-body">
             <div class="upload-title">
 <h2>Add a piece</h2>
@@ -47,6 +73,7 @@
 {% for category in categories %}<button type="button" data-category="{{ category }}" aria-pressed="false">{{ category }}</button>
 {% endfor %}</div>
             <div class="personal-grid">
+<button type="button" class="add-piece-tile" data-open-upload><span aria-hidden="true">+</span><strong>Add clothing</strong><small>Upload a photo</small></button>
 
 {% for photo in photos %}
                 <article class="wardrobe-piece" data-name="{{ photo.name }}" data-piece-category="{{ photo.category }}" data-owned="true" data-piece-id="{{ photo.id }}">
@@ -60,17 +87,6 @@
 </label>
                     <button type="submit" class="piece-delete" formaction="{{ url_for('delete_clothing',photo_id=photo.id) }}" formnovalidate onclick="return confirm('Remove this clothing item?')" aria-label="Delete {{ photo.name }}">Remove</button>
                 </article>
-                {% else %}
-                <div class="wardrobe-onboarding">
-<div class="onboarding-photo" aria-hidden="true">
-</div>
-<div>
-<h2>A wardrobe that's yours.</h2>
-<p>Add photos of your clothes to start mixing and matching.</p>
-<button type="button" data-open-upload>Add your first piece +</button>
-<p class="onboarding-hint">You can also try the sample pieces below.</p>
-</div>
-</div>
 
 {% endfor %}
             </div>
@@ -107,15 +123,15 @@
             <button class="save-outfit">Save outfit</button>
 <button type="button" class="text-button clear-selection" id="clear-selection">Clear selection</button>
             <a class="assistant-shortcut" href="{{ url_for('outfit_stylist') }}">
-<strong>Need a second opinion?</strong>
-<span>Ask your outfit assistant →</span>
+<strong>Styling advice</strong>
+<span>Ask your stylist →</span>
 </a>
         </aside>
     </div>
 </form>
 <section class="inspiration-strip" aria-labelledby="inspiration-heading">
 <div class="section-heading">
-<h2 id="inspiration-heading">Find your next combination</h2>
+<h2 id="inspiration-heading">Style inspiration</h2>
 <a href="{{ url_for('discover') }}">Explore Discover →</a>
 </div>
 <div class="inspiration-strip-grid">
@@ -127,4 +143,5 @@
 </section>
 <script src="{{ url_for('static',filename='wardrobe.js') }}" defer>
 </script>
+</div>
 {% endblock %}

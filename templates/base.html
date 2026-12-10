@@ -30,7 +30,7 @@
     {% block content %}{% endblock %}
 </main>
 {% if current_user.is_authenticated %}</div>{% endif %}
-{% if current_user.is_authenticated %}{% include "chat_widget.html" %}{% endif %}
+{% if current_user.is_authenticated %}{% endif %}
 {% if not current_user.is_authenticated %}<footer>Digital Closet — Your style, your space.</footer>{% endif %}
 </body>
 </html>

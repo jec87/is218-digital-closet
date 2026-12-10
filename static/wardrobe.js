@@ -6,6 +6,7 @@ const upload = document.getElementById("add-clothing");
 let category = "all";
 function openUpload() {
   upload.open = true;
+  upload.dataset.returnFocus = "tile";
   document.getElementById("photo-name").focus();
 }
 document
@@ -13,7 +14,7 @@ document
   .forEach((button) => button.addEventListener("click", openUpload));
 document.querySelector("[data-close-upload]").addEventListener("click", () => {
   upload.open = false;
-  upload.querySelector("summary").focus();
+  (document.querySelector(".add-piece-tile") || upload.querySelector("summary")).focus();
 });
 function renderSelection() {
   const selected = checkboxes.filter((input) => input.checked);
@@ -104,3 +105,11 @@ function sortPieces() {
 }
 sort.addEventListener("change", sortPieces);
 sortPieces();
+
+// Close the upload panel with Escape.
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && upload.open) {
+    upload.open = false;
+    document.querySelector(".add-piece-tile").focus();
+  }
+});

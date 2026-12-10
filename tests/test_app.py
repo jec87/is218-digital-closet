@@ -20,7 +20,7 @@ def submit(client, path, data):
 
 
 def register(client, username="student"):
-    return submit(client, "/register", {
+    return submit(client, "/register", {"email": str(username) + "@example.com", 
         "username": username,
         "password": "password123"
     })
@@ -139,7 +139,7 @@ def test_cannot_delete_another_users_outfit(client):
 
 
 def test_csrf_protection(client):
-    response = client.post("/register", data={
+    response = client.post("/register", data={"email": str('student') + "@example.com", 
         "username": "student",
         "password": "password123"
     })
@@ -284,7 +284,7 @@ def test_clothing_categories(client):
 
     assert b"Personal Shirt" in response.data
     assert b"Shirts" in response.data
-    assert b"1 uploaded piece" in response.data
+    assert b"1 pieces in your collection" in response.data
 
 
 def test_invalid_category(client):
@@ -352,8 +352,9 @@ def test_discover_page(client):
     response = client.get("/discover")
 
     assert response.status_code == 200
-    assert b"Everyday Casual" in response.data
-    assert b"Date Night" in response.data
+    assert b"discover.js" in response.data
+    assert b'data-fashion="casual"' in response.data
+    assert b"sentinel" in response.data
     assert b"Streetwear" in response.data
 
 

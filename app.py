@@ -1,3 +1,13 @@
+import hashlib
+import json
+import re
+import urllib.request
+from itsdangerous import URLSafeTimedSerializer, BadSignature
+from discover_feed import get_photos
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import os
 import secrets
 import time
@@ -191,6 +201,84 @@ def create_app(config=None):
             db().execute("ALTER TABLE outfits ADD COLUMN inspiration_id TEXT")
             db().commit()
 
+    with app.app_context():
+        cols = {r['name'] for r in db().execute('PRAGMA table_info(users)')}
+        for name in ('email', 'pending_email'):
+            if name not in cols:
+                db().execute(f'ALTER TABLE users ADD COLUMN {name} TEXT')
+        db().execute('CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email)')
+        db().execute('CREATE TABLE IF NOT EXISTS recovery_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL)')
+        db().commit()
+
+    def normalize_email(value):
+        value = value.strip().lower()
+        return value if len(value) <= 254 and re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', value) else None
+
+    def recovery_allowed(kind, identity):
+        window = int(time.time()) // 900
+        bucket = str(window) + ':' + hashlib.sha256((kind + ':' + identity).encode()).hexdigest()
+        c = db()
+        c.execute("DELETE FROM recovery_limits WHERE CAST(substr(bucket,1,instr(bucket,':')-1) AS INTEGER) < ?", (window-1,))
+        row = c.execute('INSERT INTO recovery_limits VALUES (?,1) ON CONFLICT(bucket) DO UPDATE SET count=count+1 WHERE count<5 RETURNING count', (bucket,)).fetchone()
+        c.commit()
+        return row is not None
+
+    def recovery_token(row, purpose, email):
+        return URLSafeTimedSerializer(app.secret_key, salt=purpose).dumps([row['id'], email, hashlib.sha256(row['password'].encode()).hexdigest()])
+
+    def read_recovery(token, purpose):
+        try:
+            uid, email, fingerprint = URLSafeTimedSerializer(app.secret_key, salt=purpose).loads(token, max_age=1800)
+        except (BadSignature, ValueError, TypeError):
+            return None
+        row = db().execute('SELECT * FROM users WHERE id=?', (uid,)).fetchone()
+        field = 'email' if purpose == 'reset' else 'pending_email'
+        if row and row[field] == email and secrets.compare_digest(hashlib.sha256(row['password'].encode()).hexdigest(), fingerprint):
+            return row
+        return None
+
+    def send_recovery(row, purpose, email):
+        key = os.environ.get('RESEND_API_KEY')
+        sender = os.environ.get('MAIL_FROM')
+        base = os.environ.get('PUBLIC_BASE_URL', '').rstrip('/')
+        if not key or not sender or not base.startswith('https://'):
+            return False
+        endpoint = 'reset_password' if purpose == 'reset' else 'verify_email'
+        link = base + url_for(endpoint, token=recovery_token(row, purpose, email))
+        subject = 'Reset your Digital Closet password' if purpose == 'reset' else 'Verify your Digital Closet email'
+        payload = json.dumps({'from': sender, 'to': [email], 'subject': subject, 'text': subject + ': ' + link + '\nThis link expires in 30 minutes. Ignore this email if you did not request it.'}).encode()
+        req = urllib.request.Request('https://api.resend.com/emails', data=payload, headers={'Authorization': 'Bearer '+key, 'Content-Type':'application/json', 'User-Agent':'DigitalCloset/1.0'})
+        try:
+            with urllib.request.urlopen(req, timeout=10):
+                return True
+        except OSError:
+            app.logger.warning('Recovery email delivery failed')
+            return False
+
+
+    with app.app_context():
+        user_columns = {
+            row["name"] for row in
+            db().execute("PRAGMA table_info(users)")
+        }
+
+        if "email" not in user_columns:
+            db().execute(
+                "ALTER TABLE users ADD COLUMN email TEXT"
+            )
+
+        if "email_verified" not in user_columns:
+            db().execute(
+                "ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0"
+            )
+
+        db().execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique "
+            "ON users(email COLLATE NOCASE)"
+        )
+
+        db().commit()
+
     login_manager = LoginManager(app)
     login_manager.login_view = "login"
 
@@ -205,7 +293,7 @@ def create_app(config=None):
     def csrf_context():
         if "csrf_token" not in session:
             session["csrf_token"] = secrets.token_hex(32)
-        return {"csrf_token": session["csrf_token"], "stylist_configured": bool(os.environ.get("OPENAI_API_KEY"))}
+        return {"csrf_token": session["csrf_token"], "stylist_configured": bool(os.environ.get("GEMINI_API_KEY"))}
 
     @app.before_request
     def check_csrf():
@@ -232,22 +320,38 @@ def create_app(config=None):
         if request.method == "POST":
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
+            email = request.form.get("email", "").strip().lower()
+
+            if (
+                email.count("@") != 1
+                or not all(email.split("@"))
+                or any(c.isspace() for c in email)
+                or len(email) > 254
+            ):
+                flash("Enter a valid email address.")
+                return render_template("register.html")
 
             if not username or len(username) > 50 or len(password) < 8:
                 flash("Enter a username and a password of at least 8 characters.")
                 return render_template("register.html")
 
+            email = normalize_email(request.form.get('email', ''))
+            if not email:
+                flash('Enter a valid email address.')
+                return render_template('register.html')
             try:
-                db().execute(
-                    "INSERT INTO users (username, password) VALUES (?, ?)",
-                    (username, generate_password_hash(password))
+                cursor = db().execute(
+                    "INSERT INTO users (username, password, pending_email) VALUES (?, ?, ?)",
+                    (username, generate_password_hash(password), email)
                 )
                 db().commit()
             except sqlite3.IntegrityError:
-                flash("That username is already taken.")
+                flash("That username or email is already registered.")
                 return render_template("register.html")
 
-            flash("Account created. Please sign in.")
+            row = db().execute('SELECT * FROM users WHERE id=?', (cursor.lastrowid,)).fetchone()
+            sent = recovery_allowed('verify', email) and recovery_allowed('verify-ip', request.remote_addr or '') and send_recovery(row, 'verify', email)
+            flash('Account created. Check your email to verify it.' if sent else 'Account created. Email verification is not complete; retry from Account settings.')
             return redirect(url_for("login"))
 
         return render_template("register.html")
@@ -271,7 +375,57 @@ def create_app(config=None):
 
         return render_template("login.html")
 
-    @app.post("/logout")
+    @app.route('/forgot-password', methods=['GET','POST'])
+    def forgot_password():
+        if request.method == 'POST':
+            email = normalize_email(request.form.get('email',''))
+            if email and recovery_allowed('reset-ip', request.remote_addr or '') and recovery_allowed('reset-email', email):
+                row = db().execute('SELECT * FROM users WHERE email=?', (email,)).fetchone()
+                if row:
+                    send_recovery(row, 'reset', email)
+            flash('If a verified account exists, a reset link will be sent when email delivery is available.')
+            return redirect(url_for('login'))
+        return render_template('forgot_password.html')
+
+    @app.route('/reset-password/<token>', methods=['GET','POST'])
+    def reset_password(token):
+        row = read_recovery(token, 'reset')
+        if not row:
+            flash('This link is invalid or expired.')
+            return redirect(url_for('forgot_password'))
+        if request.method == 'POST':
+            password = request.form.get('password','')
+            if not 8 <= len(password) <= 128 or password != request.form.get('confirm',''):
+                flash('Use matching passwords of 8–128 characters.')
+            else:
+                result = db().execute('UPDATE users SET password=?, pending_email=NULL WHERE id=? AND password=? AND email=?', (generate_password_hash(password), row['id'], row['password'], row['email']))
+                db().commit()
+                if result.rowcount:
+                    logout_user()
+                    session.clear()
+                    flash('Password reset. Please sign in.')
+                    return redirect(url_for('login'))
+                abort(400)
+        return render_template('reset_password.html')
+
+    @app.route('/verify-email/<token>', methods=['GET','POST'])
+    def verify_email(token):
+        row = read_recovery(token, 'verify')
+        if not row:
+            flash('Verification link invalid or expired.')
+            return redirect(url_for('login'))
+        if request.method == 'POST':
+            try:
+                result = db().execute('UPDATE users SET email=pending_email, pending_email=NULL WHERE id=? AND pending_email=? AND password=?', (row['id'], row['pending_email'], row['password']))
+                db().commit()
+                flash('Email verified.' if result.rowcount else 'Verification link expired.')
+            except sqlite3.IntegrityError:
+                db().rollback()
+                flash('This email cannot be attached to this account.')
+            return redirect(url_for('login'))
+        return render_template('verify_email.html')
+
+    @app.post('/logout')
     @login_required
     def logout():
         logout_user()
@@ -449,6 +603,19 @@ def create_app(config=None):
             clothing=CLOTHING
         )
 
+
+    @app.get("/api/discover")
+    @login_required
+    def discover_api():
+        style = request.args.get("style", "all")
+        search = request.args.get("search", "")[:100]
+        page = request.args.get("page", 1, type=int)
+
+        try:
+            return jsonify(get_photos(style, max(1, page), search))
+        except Exception:
+            return jsonify(error="Unable to load more outfits right now."), 503
+
     @app.get("/discover/<look_id>")
     @login_required
     def discover_look(look_id):
@@ -462,7 +629,7 @@ def create_app(config=None):
     @app.get("/stylist")
     @login_required
     def outfit_stylist():
-        return render_template("stylist.html", configured=bool(os.environ.get("OPENAI_API_KEY")))
+        return render_template("stylist.html", configured=bool(os.environ.get("GEMINI_API_KEY")))
 
     @app.get("/stylist/thread")
     @login_required
@@ -484,8 +651,8 @@ def create_app(config=None):
             if (not isinstance(turn, dict) or turn.get("role") not in ("user", "assistant")
                     or not isinstance(turn.get("content"), str) or len(turn["content"]) > 2000):
                 return jsonify(error="Please start a new conversation."), 400
-        if not os.environ.get("OPENAI_API_KEY"):
-            return jsonify(error="The outfit assistant is waiting for its OpenAI connection."), 503
+        if not os.environ.get("GEMINI_API_KEY"):
+            return jsonify(error="The outfit assistant is waiting for its Google Gemini connection."), 503
         window = int(time.time()) // 60
         connection = db()
         row = connection.execute(
@@ -547,31 +714,43 @@ def create_app(config=None):
     @app.route("/account", methods=["GET", "POST"])
     @login_required
     def account():
+        row = db().execute('SELECT * FROM users WHERE id=?', (current_user.id,)).fetchone()
+        def account_page():
+            return render_template('account.html', account_email=row['pending_email'] or row['email'], email_verified=bool(row['email'] and not row['pending_email']))
         if request.method == "POST":
             username = request.form.get("username", "").strip()
 
             if not username or len(username) > 50:
                 flash("Enter a valid username.")
-                return render_template("account.html")
+                return account_page()
 
             current_password = request.form.get("current_password", "")
             new_password = request.form.get("new_password", "")
 
             row = db().execute(
-                "SELECT password FROM users WHERE id = ?",
+                "SELECT * FROM users WHERE id = ?",
                 (current_user.id,)
             ).fetchone()
 
             password_hash = row["password"]
 
+            email_input = request.form.get('email', '').strip()
+            email = normalize_email(email_input) if email_input else None
+            if email_input and not email:
+                flash('Enter a valid email address.')
+                return account_page()
+            change_email = bool(email and email != row['email'])
+            if change_email and not check_password_hash(password_hash, current_password):
+                flash('Enter your current password to verify or change your email.')
+                return account_page()
             if new_password:
                 if not check_password_hash(password_hash, current_password):
                     flash("Current password is incorrect.")
-                    return render_template("account.html")
+                    return account_page()
 
                 if len(new_password) < 8:
                     flash("New password must be at least 8 characters.")
-                    return render_template("account.html")
+                    return account_page()
 
                 password_hash = generate_password_hash(new_password)
 
@@ -580,13 +759,21 @@ def create_app(config=None):
                     "UPDATE users SET username = ?, password = ? WHERE id = ?",
                     (username, password_hash, current_user.id)
                 )
+                if change_email:
+                    db().execute('UPDATE users SET pending_email=? WHERE id=?', (email, current_user.id))
+                elif new_password:
+                    db().execute('UPDATE users SET pending_email=NULL WHERE id=?', (current_user.id,))
                 db().commit()
+                if change_email:
+                    updated = db().execute('SELECT * FROM users WHERE id=?', (current_user.id,)).fetchone()
+                    sent = recovery_allowed('verify', email) and recovery_allowed('verify-ip', request.remote_addr or '') and send_recovery(updated, 'verify', email)
+                    flash('Check your email to verify it.' if sent else 'Email not verified yet. Retry later.')
                 flash("Account updated successfully.")
                 return redirect(url_for("account"))
             except sqlite3.IntegrityError:
                 flash("That username is already taken.")
 
-        return render_template("account.html")
+        return account_page()
 
     return app
 

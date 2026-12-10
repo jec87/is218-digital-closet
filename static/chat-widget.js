@@ -96,7 +96,7 @@
       log.append(
         element(
           "p",
-          "Sending a message shares your question, recent chat, and clothing names and categories with OpenAI.",
+          "Sending a message shares your question, recent chat, and clothing names and categories with Google Gemini.",
           "chat-sharing-note",
         ),
       );
@@ -138,7 +138,7 @@
         if (!panel.hidden) timer = setTimeout(load, 1500);
       } else if (widget.dataset.configured !== "true")
         status.textContent =
-          "The assistant is waiting for its OpenAI connection.";
+          "The assistant is waiting for its Google Gemini connection.";
       else status.textContent = "";
       return data;
     } catch (error) {
