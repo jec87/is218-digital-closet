@@ -1,41 +1,48 @@
 {% extends "base.html" %}
 {% block content %}
-
+<div class="discover-heading">
+<div>
 <span class="eyebrow">FIND YOUR NEXT LOOK</span>
 <h1>Discover.</h1>
-<p>Explore outfit inspiration and save looks that match your personal style.</p>
-
-<div class="discover-grid">
-    {% for look_id, look in inspiration.items() %}
-    <article class="inspiration-card">
-        <div class="inspiration-image">
-            {% for item in look['items'] %}
-            <span>{{ clothing[item] }}</span>
-            {% endfor %}
-        </div>
-
-        <div class="inspiration-content">
-            <span class="eyebrow">{{ look.style }}</span>
-            <h2>{{ look.name }}</h2>
-
-            <div class="color-palette">
-                {% for color in look.colors %}
-                <span style="background: {{ color }}"></span>
-                {% endfor %}
-            </div>
-
-            {% for item in look['items'] %}
-            <p>{{ item }}</p>
-            {% endfor %}
-
-            <form method="post"
-                  action="{{ url_for('save_inspiration', look_id=look_id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <button>♡ Save This Look</button>
-            </form>
-        </div>
-    </article>
-    {% endfor %}
+<p>Real outfit references, fresh combinations, and a little inspiration for your day.</p>
 </div>
+<a class="button-link" href="{{ url_for('outfit_stylist') }}">Style my closet →</a>
+</div>
+<div class="style-filters" role="group" aria-label="Filter outfit styles">
+<button type="button" data-style="all" aria-pressed="true">All looks</button>
+{% for look_id, look in inspiration.items() %}<button type="button" data-style="{{ look_id }}" aria-pressed="false">{{ look.name }}</button>
+{% endfor %}</div>
+<div class="discover-grid photo-board">
 
+{% for look_id, look in inspiration.items() %}
+
+{% set photo = photos[look_id] %}
+<article class="inspiration-card" data-look="{{ look_id }}">
+<a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer" class="look-photo-link">
+<img class="look-photo" src="{{ url_for('static',filename='inspiration/' + photo.file) }}" alt="{{ photo.alt }}" loading="lazy" width="700" height="1050">
+</a>
+<div class="inspiration-content">
+<span class="eyebrow">{{ look.style }}</span>
+<h2>{{ look.name }}</h2>
+<p class="photo-credit">
+<a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer">{{ photo.credit }}</a>
+</p>
+<p class="photo-caption">Try with sample closet pieces</p>
+<ul class="look-pieces">
+{% for item in look['items'] %}<li>{{ item }}</li>
+{% endfor %}</ul>
+<div class="look-actions">
+<form method="post" action="{{ url_for('save_inspiration',look_id=look_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button>Save this look</button>
+</form>
+<a href="https://www.pinterest.com/search/pins/?q={{ photo.query|urlencode }}" target="_blank" rel="noopener noreferrer">Explore on Pinterest ↗</a>
+</div>
+</div>
+</article>
+
+{% endfor %}
+</div>
+<script src="{{ url_for('static',filename='discover.js') }}" defer>
+</script>
 {% endblock %}

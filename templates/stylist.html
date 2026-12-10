@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stylist-heading">
+<span class="eyebrow">YOUR OPENAI OUTFIT ASSISTANT</span>
+<h1>A little styling help.</h1>
+<p>Tell me your plans, a style you love, or a piece you want to wear.</p>
+</div>
+<section class="stylist-shell" id="stylist" data-chat-url="{{ url_for('stylist_chat') }}" data-save-url="{{ url_for('closet') }}" data-token="{{ csrf_token }}">
+<aside class="stylist-sidebar">
+<h2>Start with a question</h2>
+<div class="prompt-chips">
+<button type="button" data-prompt="Help me put together a comfortable outfit for class.">A day on campus</button>
+<button type="button" data-prompt="Help me curate an outfit for a casual date using my closet.">A casual date</button>
+<button type="button" data-prompt="How can I style and layer the clothes in my closet?">Layer my favorites</button>
+</div>
+<p class="stylist-data-note">When you send a message, your question, recent chat, and clothing names and categories are shared with OpenAI to curate suggestions. Sample pieces are labeled in the results.</p>
+<a href="{{ url_for('closet') }}">Add pieces to my closet →</a>
+</aside>
+<div class="stylist-chat">
+<div id="messages" role="log" aria-label="Styling conversation" aria-live="polite">
+<p class="chat-message assistant">What are you dressing for? Tell me the occasion and any colors or pieces you have in mind.</p>
+</div>
+<div id="suggestions">
+</div>
+<p id="stylist-status" role="status">{% if not configured %}The assistant is waiting for its OpenAI connection. You can still explore and save looks in Discover.{% endif %}</p>
+<form id="stylist-form">
+<label for="stylist-message">Your styling question</label>
+<textarea id="stylist-message" maxlength="1200" rows="3" required placeholder="I have class and dinner later. What should I wear?">
+</textarea>
+<button type="submit" {% if not configured %}disabled{% endif %}>Ask my stylist →</button>
+</form>
+</div>
+</section>
+<script src="{{ url_for('static',filename='stylist.js') }}" defer>
+</script>
+{% endblock %}

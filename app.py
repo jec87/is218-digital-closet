@@ -1,5 +1,8 @@
 import os
 import secrets
+import time
+import stylist
+from inspiration_photos import PHOTOS
 import sqlite3
 import io
 from PIL import Image, ImageOps
@@ -8,7 +11,7 @@ from pathlib import Path
 
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, flash, g, session, abort
+    url_for, flash, g, session, abort, jsonify
 )
 from flask_login import (
     LoginManager, UserMixin, login_user,
@@ -114,6 +117,13 @@ def create_app(config=None):
 
     with app.app_context():
         db().executescript("""
+            CREATE TABLE IF NOT EXISTS stylist_requests (
+                user_id INTEGER NOT NULL,
+                window INTEGER NOT NULL,
+                count INTEGER NOT NULL DEFAULT 1,
+                PRIMARY KEY (user_id, window)
+            );
+
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT UNIQUE NOT NULL,
@@ -150,6 +160,12 @@ def create_app(config=None):
             )
             db().commit()
 
+    with app.app_context():
+        outfit_columns = {row["name"] for row in db().execute("PRAGMA table_info(outfits)")}
+        if "inspiration_id" not in outfit_columns:
+            db().execute("ALTER TABLE outfits ADD COLUMN inspiration_id TEXT")
+            db().commit()
+
     login_manager = LoginManager(app)
     login_manager.login_view = "login"
 
@@ -170,7 +186,7 @@ def create_app(config=None):
     def check_csrf():
         if request.method == "POST":
             expected = session.get("csrf_token", "")
-            supplied = request.form.get("csrf_token", "")
+            supplied = request.form.get("csrf_token", "") or request.headers.get("X-CSRF-Token", "")
             if not expected or not secrets.compare_digest(expected, supplied):
                 abort(400)
 
@@ -373,7 +389,7 @@ def create_app(config=None):
         ).fetchall()
         photo_map = {f"photo:{p['id']}": p for p in photos}
         return render_template(
-            "history.html", outfits=outfits, photo_map=photo_map
+            "history.html", outfits=outfits, photo_map=photo_map, inspiration_photos=PHOTOS
         )
 
     @app.post("/delete/<int:outfit_id>")
@@ -397,8 +413,60 @@ def create_app(config=None):
         return render_template(
             "discover.html",
             inspiration=INSPIRATION,
+            photos=PHOTOS,
             clothing=CLOTHING
         )
+
+    @app.get("/stylist")
+    @login_required
+    def outfit_stylist():
+        return render_template("stylist.html", configured=bool(os.environ.get("OPENAI_API_KEY")))
+
+    @app.post("/stylist/chat")
+    @login_required
+    def stylist_chat():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(error="Send a styling question."), 400
+        prompt = data.get("message")
+        conversation = data.get("conversation", [])
+        if (not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 1200
+                or not isinstance(conversation, list) or len(conversation) > 6):
+            return jsonify(error="Enter a question of up to 1,200 characters."), 400
+        for turn in conversation:
+            if (not isinstance(turn, dict) or turn.get("role") not in ("user", "assistant")
+                    or not isinstance(turn.get("content"), str) or len(turn["content"]) > 2000):
+                return jsonify(error="Please start a new conversation."), 400
+        if not os.environ.get("OPENAI_API_KEY"):
+            return jsonify(error="The outfit assistant is waiting for its OpenAI connection."), 503
+        window = int(time.time()) // 60
+        connection = db()
+        row = connection.execute(
+            """INSERT INTO stylist_requests (user_id, window, count) VALUES (?, ?, 1)
+            ON CONFLICT(user_id, window) DO UPDATE SET count = count + 1
+            WHERE count < 5 RETURNING count""", (current_user.id, window)
+        ).fetchone()
+        connection.execute("DELETE FROM stylist_requests WHERE window < ?", (window - 60,))
+        connection.commit()
+        if row is None:
+            return jsonify(error="You've sent five requests this minute. Please wait a moment."), 429
+        photos = connection.execute(
+            "SELECT id, name, category FROM clothing_photos WHERE user_id = ? ORDER BY id DESC LIMIT 100",
+            (current_user.id,),
+        ).fetchall()
+        wardrobe = [{"id": f"photo:{photo['id']}", "name": photo["name"],
+                     "category": photo["category"], "source": "your closet"} for photo in photos]
+        wardrobe.extend({"id": name, "name": name, "category": "sample", "source": "sample piece"}
+                        for name in CLOTHING)
+        try:
+            result = stylist.suggest(prompt.strip(), wardrobe, conversation)
+        except stylist.StylistUnavailable as error:
+            return jsonify(error=str(error)), 503
+        for outfit in result["outfits"]:
+            for item in outfit["items"]:
+                if item["id"].startswith("photo:"):
+                    item["image"] = url_for("clothing_photo", photo_id=int(item["id"].split(":")[1]))
+        return jsonify(result)
 
     @app.post("/discover/save/<look_id>")
     @login_required
@@ -409,11 +477,12 @@ def create_app(config=None):
             abort(404)
 
         db().execute(
-            "INSERT INTO outfits (user_id, name, items) VALUES (?, ?, ?)",
+            "INSERT INTO outfits (user_id, name, items, inspiration_id) VALUES (?, ?, ?, ?)",
             (
                 current_user.id,
                 look["name"],
-                ", ".join(look["items"])
+                ", ".join(look["items"]),
+                look_id
             )
         )
         db().commit()

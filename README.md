@@ -357,3 +357,32 @@ a persistent SQLite volume and a stable secret managed on the server.
 Accounts created locally are separate from accounts on the hosted database.
 The IS373 repository's Digital Closet workflow builds and deploys this repo.
 Actual hosted verification remains pending deployment.
+
+## Photo discovery and OpenAI outfit assistant
+
+Discover now includes six locally hosted fashion/reference photos, style filters,
+source-image credits, Pinterest outfit-search links, and saved reference photos.
+Images are sourced from Unsplash. Pinterest links open related searches. This
+release does not import Pinterest accounts, boards, or pins.
+
+The Outfit assistant uses OpenAI Responses with structured outfit suggestions.
+It sends the current user's clothing names/categories, sample-piece labels,
+and up to six recent chat messages. Clothing photos, account credentials, and
+other users' records are not included in these requests. Saved suggestions pass
+through the existing wardrobe validation and private history flow.
+
+Configure `OPENAI_API_KEY` privately on the server. `OPENAI_MODEL` defaults to
+`gpt-6.1-terra` and can be configured through the server environment. Chat is
+limited to five requests per signed-in user per minute. Key/provider errors,
+invalid model output, and unknown clothing IDs are handled explicitly.
+
+For the existing hosted app, add `OPENAI_API_KEY` as an Actions repository secret
+in jec87/is373_fall2026, then run **Deploy full Digital Closet** in that repo.
+The updated workflow transfers the secret through SSH standard input and writes
+it atomically to a private server env file. Existing app data and the stable
+session secret use their current volume and configuration.
+
+Original accounts, uploads, Discover saves, outfit history, and account editing
+remain supported. Existing databases gain a nullable `inspiration_id` column.
+This feature work used AI assistance. Live OpenAI verification requires a valid
+API key with API access and billing configured on its project.

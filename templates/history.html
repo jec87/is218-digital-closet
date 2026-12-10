@@ -10,6 +10,11 @@
     <article class="outfit">
         <span class="eyebrow">LOOK {{ loop.index }}</span>
         <h2>{{ outfit.name }}</h2>
+        {% if outfit.inspiration_id in inspiration_photos %}
+        {% set reference = inspiration_photos[outfit.inspiration_id] %}
+        <img class="saved-look-photo" src="{{ url_for('static',filename='inspiration/' + reference.file) }}" alt="{{ reference.alt }}" loading="lazy">
+        <p class="photo-credit"><a href="{{ reference.source }}" target="_blank" rel="noopener noreferrer">{{ reference.credit }}</a></p>
+        {% endif %}
         <div class="outfit-preview">
         {% for item in outfit.items.split(", ") %}
             {% if item in photo_map %}
