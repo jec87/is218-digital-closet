@@ -346,11 +346,14 @@ AI-powered virtual try-on remains a planned feature.
 
 
 
-## Public browser demo
+## Hosted full application
 
-Open https://jec87.github.io/is218-digital-closet/demo/ after publishing the
-main branch docs folder through GitHub Pages. The portfolio demo supports
-sample pieces, local photo uploads, category filtering, selecting and saving
-outfits, and removing clothing or outfits. Data stays in each browser's local
-storage. The Flask application continues to provide the account-based workflow.
-The browser demo was built with AI assistance. Human review remains pending.
+The public demo runs this repository's Flask app at
+https://jiyeonchoi.xyz/digital-closet/ through the existing portfolio server.
+`wsgi.py` mounts the app at that path and sets a distinct secure session cookie.
+Template navigation uses Flask URL generation so forms, images, and links work
+at both the hosted prefix and the local root. The container runs Gunicorn with
+a persistent SQLite volume and a stable secret managed on the server.
+Accounts created locally are separate from accounts on the hosted database.
+The IS373 repository's Digital Closet workflow builds and deploys this repo.
+Actual hosted verification remains pending deployment.

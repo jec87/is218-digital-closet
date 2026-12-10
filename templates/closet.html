@@ -8,7 +8,7 @@
     <span class="eyebrow">PERSONALIZE YOUR WARDROBE</span>
     <h2>Upload Your Own Clothing</h2>
     <p>Add a photo of clothing you actually own.</p>
-    <form action="/upload" method="post" enctype="multipart/form-data">
+    <form action="{{ url_for('upload_clothing') }}" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <label for="photo-name">Clothing Name</label>
         <input id="photo-name" name="name" maxlength="100"
