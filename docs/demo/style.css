@@ -1,0 +1,188 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap");
+:root {
+  color: #332e29;
+  background: #faf7f2;
+  font:
+    16px/1.6 "DM Sans",
+    Arial,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header,
+nav,
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+}
+header {
+  padding: 22px 6%;
+  border-bottom: 1px solid #ddd2c6;
+}
+header > a {
+  font:
+    26px Georgia,
+    serif;
+}
+a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 24px 6% 70px;
+}
+.notice {
+  font-size: 13px;
+  background: #eee6db;
+  padding: 14px;
+  border-radius: 8px;
+}
+.hero {
+  padding: 45px 0;
+}
+.hero span {
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+h1,
+h2,
+h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.15;
+}
+h1 {
+  font-size: clamp(38px, 5.5vw, 70px);
+  margin: 18px 0;
+}
+h2 {
+  font-size: 30px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 35px;
+}
+aside {
+  align-self: start;
+  padding: 24px;
+  background: #eee5db;
+  border-radius: 14px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  margin: 14px 0 5px;
+}
+input,
+select,
+button {
+  font: inherit;
+  border-radius: 6px;
+  padding: 10px;
+  max-width: 100%;
+}
+input,
+select {
+  width: 100%;
+  border: 1px solid #baa99a;
+  background: #fffdfa;
+}
+button {
+  border: 0;
+  background: #70594b;
+  color: #fff;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 18px;
+}
+.piece,
+.saved {
+  padding: 15px;
+  background: white;
+  border: 1px solid #ddd2c6;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.piece label {
+  cursor: pointer;
+}
+.piece input {
+  width: auto;
+  accent-color: #70594b;
+}
+.piece img {
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  background: #f4ede5;
+}
+.symbol {
+  display: grid;
+  place-items: center;
+  height: 130px;
+  font-size: 68px;
+  background: #f4ede5;
+  border-radius: 8px;
+}
+.piece strong {
+  display: block;
+  margin: 12px 0 4px;
+}
+.piece button,
+.saved button {
+  background: transparent;
+  color: #70594b;
+  padding: 5px 0;
+  text-decoration: underline;
+}
+#outfit {
+  margin: 25px 0;
+  padding: 20px;
+  background: #eee5db;
+  border-radius: 12px;
+}
+#status {
+  padding: 12px 0;
+  font-weight: 600;
+}
+footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 13px;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #70594b;
+  outline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  .hero {
+    padding: 24px 0;
+  }
+}

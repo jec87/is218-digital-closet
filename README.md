@@ -344,3 +344,13 @@ Command:
 
 AI-powered virtual try-on remains a planned feature.
 
+
+
+## Public browser demo
+
+Open https://jec87.github.io/is218-digital-closet/demo/ after publishing the
+main branch docs folder through GitHub Pages. The portfolio demo supports
+sample pieces, local photo uploads, category filtering, selecting and saving
+outfits, and removing clothing or outfits. Data stays in each browser's local
+storage. The Flask application continues to provide the account-based workflow.
+The browser demo was built with AI assistance. Human review remains pending.

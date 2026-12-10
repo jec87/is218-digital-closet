@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Digital Closet | Interactive demo</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="../">Digital Closet</a>
+      <nav aria-label="Project">
+        <a href="https://jec87.github.io/is218-career-portfolio/">Portfolio</a
+        ><a href="https://github.com/jec87/is218-digital-closet">Code</a>
+      </nav>
+    </header>
+    <main>
+      <p class="notice">
+        Portfolio demo · Everything stays in this browser. Try the sample
+        wardrobe or add an image. The full Flask app supports private accounts.
+      </p>
+      <section class="hero">
+        <span>THE WARDROBE EDIT</span>
+        <h1>A little less deciding.<br />A little more you.</h1>
+        <p>Select pieces, save an outfit, and find your favorites again.</p>
+      </section>
+      <div class="layout">
+        <aside>
+          <h2>Add a piece</h2>
+          <form id="add">
+            <label for="name">Clothing name</label
+            ><input id="name" maxlength="100" required /><label for="category"
+              >Category</label
+            ><select id="category">
+              <option>Tops</option>
+              <option>Bottoms</option>
+              <option>Dresses</option>
+              <option>Outerwear</option>
+              <option>Shoes</option>
+              <option>Accessories</option>
+              <option>Other</option></select
+            ><label for="photo">Photo (optional)</label
+            ><input
+              id="photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            />
+            <p>JPEG, PNG or WebP, up to 5 MB.</p>
+            <button>Add to closet</button>
+          </form>
+        </aside>
+        <section>
+          <div class="toolbar">
+            <h2>My closet</h2>
+            <label
+              >Filter by category<select id="filter">
+                <option value="">All pieces</option>
+                <option>Tops</option>
+                <option>Bottoms</option>
+                <option>Dresses</option>
+                <option>Outerwear</option>
+                <option>Shoes</option>
+                <option>Accessories</option>
+                <option>Other</option>
+              </select></label
+            >
+          </div>
+          <div id="items" class="grid"></div>
+          <form id="outfit">
+            <label for="outfit-name">Outfit name</label
+            ><input
+              id="outfit-name"
+              maxlength="100"
+              required
+              placeholder="e.g. Coffee on campus"
+            /><button>Save selected pieces</button>
+          </form>
+        </section>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section>
+        <h2>Saved outfits</h2>
+        <div id="history" class="grid"></div>
+      </section>
+    </main>
+    <footer>Digital Closet · Jiyeon Choi · Browser demo</footer>
+  </body>
+</html>
